@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mái nào trước?</title>
+<meta name="claude:search" content="Demo tương tác về chọn mái nhà để lắp điện mặt trời ở TP.HCM và Đà Nẵng khi ngân sách có hạn. Người xem đoán mái, chi ngân sách, thử mô hình học máy và đổi luật phân bổ. Nền vàng và trắng, hình mái thật vẽ theo tỷ lệ.">
+<style>
+/*FONT*/
+:root{color-scheme:light;--sun:#ffcb1f;--ink:#14202e;--mute:#566170;--line:#d9dde2;--blue:#1d5fa8;--brick:#c4452d;--soft:#f3f4f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,2.55vw,46px);line-height:1.12;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sc{display:none;height:100%;padding:clamp(18px,2.6vw,44px) clamp(18px,4vw,72px) clamp(12px,1.6vw,28px);overflow:auto}
+.sc.on{display:grid;gap:clamp(12px,1.6vw,26px)}
+.lead{font-size:clamp(16px,1.25vw,22px);max-width:112ch;margin-top:6px}.say{font-size:clamp(17px,1.4vw,25px);font-weight:600;line-height:1.35;max-width:84ch;text-wrap:pretty}
+.mute{color:var(--mute)}small,.sm{font-size:14px;line-height:1.45}
+canvas,svg{display:block;width:100%;height:100%}.box{position:relative;min-height:var(--mh,200px)}.box>canvas,.box>svg{position:absolute;inset:0}
+.btn{min-height:46px;padding:9px 20px;border:2px solid var(--ink);border-radius:6px;background:transparent;font-weight:600}
+.btn:hover{background:#14202e14}.btn.on,.btn.pri{background:var(--ink);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.num{font-weight:800;font-size:clamp(30px,3.2vw,54px);line-height:1.05;letter-spacing:-.02em}
+/* 1 */
+#s1{background:var(--sun)}.sc{grid-template-rows:auto minmax(min-content,1fr) auto}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,32px)}
+.roof{display:grid;grid-template-rows:auto minmax(130px,1fr);gap:8px 22px;align-content:stretch;text-align:left;border:0;border-radius:8px;background:#fff;padding:18px 22px;position:relative}
+.roof:hover:enabled{box-shadow:0 0 0 4px var(--ink)}.roof:disabled{cursor:default;color:inherit}
+.roof.win{box-shadow:0 0 0 6px var(--blue)}
+.roof b{font-size:clamp(18px,1.5vw,25px);display:block;line-height:1.25}.roof .res{font-weight:800;font-size:clamp(20px,2vw,34px);line-height:1.2;color:var(--blue);min-height:1.2em}
+.roof.done{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}.roof.done>span:first-child{grid-column:1/-1;padding-right:110px}
+.calc{display:grid;align-content:center;font-size:clamp(14px,1.05vw,18px);line-height:1.3}.calc>span{display:block;padding:6px 8px;border-bottom:1px solid var(--line)}.calc em{font-style:normal;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}.calc b{font-size:inherit!important;text-align:right;white-space:nowrap}.calc .hot{background:#ffe48a}.calc .tot{border:0;font-weight:700;color:var(--blue)}.calc .tot b{font-weight:800;font-size:1.2em!important}
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px clamp(14px,2vw,32px);font-size:14px;line-height:1.4;border-top:2px solid var(--ink);padding-top:10px}.why b{display:block}
+.sun{font-size:clamp(14px,.95vw,17px);line-height:1.4;display:grid;grid-template-columns:52fr 46fr;gap:6px 4%}.sun>div{display:grid;gap:4px;align-content:start}.sun small{color:var(--mute);font-size:13px}.sun .key{grid-column:1/-1}.sun i{display:block;position:relative;height:16px;background:#eceeeb;border-radius:3px}.sun u{position:absolute;top:0;bottom:0;border-radius:3px;background:#8d969f}.sun s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--brick)}.sun .cutl{color:#a83420;font-weight:600}
+.side{display:grid;grid-template-rows:minmax(170px,1fr) auto;gap:10px}
+.tag{position:absolute;right:16px;top:14px;font-weight:600;background:var(--blue);color:#fff;border-radius:4px;padding:2px 10px}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;min-height:86px}
+.foot p{font-size:clamp(17px,1.45vw,24px);font-weight:600;line-height:1.35;max-width:58ch}
+/* 2,4 */
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(14px,2vw,34px)}
+.tray>canvas{position:absolute;inset:0}.tray{min-height:210px;background:var(--soft);border-radius:8px;position:relative;overflow:hidden}
+.cap{position:absolute;left:16px;top:12px;font-weight:600;background:#f3f4f2e6;padding:2px 6px;border-radius:4px}
+.bar3{display:flex;flex-wrap:wrap;gap:8px clamp(16px,2.6vw,52px);align-items:end}
+.bar3 .sm{display:block;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--f,0%),#cfd4da var(--f,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#cfd4da}input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px clamp(16px,2.4vw,40px)}
+.knobs p{font-size:14px;line-height:1.35;color:var(--mute)}#k-trust-box p{color:var(--ink)}.knobs label{font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px;line-height:1.3}.knobs output{font-weight:800;font-size:1.15em;white-space:nowrap}
+#k-trust-box{background:var(--sun);border-radius:8px;padding:10px 14px;margin:-10px 0}
+.concl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:center;background:var(--ink);color:#fff;border-radius:8px;padding:12px 20px}.concl p{font-size:clamp(15px,1.1vw,20px);line-height:1.4}.concl .btn{border-color:#fff}.concl .btn:hover{background:#ffffff22}
+/* 3 */
+#s3{grid-template-rows:auto minmax(min-content,1fr)}
+.ml{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2.6vw,48px)}.plot{display:grid;grid-template-rows:minmax(200px,1fr) auto}#m-say{font-size:clamp(15px,1.1vw,20px);max-width:none;padding:10px 14px;border-radius:6px;color:#a12f1b;background:#fbeae6}#m-say.ok{color:#174b86;background:#e8f0f9}
+.read .sm.mute{font-size:13px;line-height:1.35}.read{display:grid;gap:8px;align-content:center}
+.read .r{border-top:2px solid var(--ink);padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.read .r b{font-size:clamp(20px,2vw,32px);font-weight:800;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-weight:600;font-size:14px;color:var(--mute)}
+text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-family:inherit;fill:var(--ink);font-size:14px}
+#s3{gap:clamp(8px,1.2vw,20px)}.steps3{display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:10px}.steps3 button{border:0;border-bottom:3px solid var(--line);background:none;padding:4px 14px 6px 0;font-weight:600;font-size:15px;color:var(--mute);min-height:36px}.steps3 button[aria-current=step]{border-color:var(--ink);color:var(--ink)}
+.pn{display:grid;gap:clamp(10px,1.3vw,22px);min-height:0}.pn .btn.pri{justify-self:end}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 34px}.flow>div{position:relative;border-top:4px solid var(--ink);padding-top:10px;display:grid;grid-template-rows:auto auto auto;gap:6px;align-content:start}.flow>div:not(:last-child)::after{content:"";position:absolute;right:-24px;top:-10px;width:0;height:0;border:8px solid transparent;border-left:12px solid var(--ink)}
+.flow b{font-size:clamp(16px,1.2vw,21px);line-height:1.25}.flow .mid{font-weight:800;font-size:clamp(19px,1.75vw,32px);line-height:1.2}.flow .mid small{display:block;font-weight:400}.flow p{font-size:clamp(14px,1vw,18px);line-height:1.4}.flow .key{border-color:var(--blue)}.flow .key .mid{color:var(--blue)}
+.two1{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,56px);align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.bars{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:7px 14px;align-items:center;font-size:clamp(15px,1.05vw,19px);line-height:1.3}.bars i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--blue)}.bars .tk{background:#eceeeb;border-radius:0 4px 4px 0}.bars b{white-space:nowrap;text-align:right}.bars .hd{color:var(--mute);font-size:14px;font-weight:600}
+.find{display:grid;gap:12px;align-content:center;font-size:clamp(15px,1.08vw,20px);line-height:1.42}.find b{display:block;font-size:1.08em;line-height:1.3}
+.spl{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(18px,2.6vw,48px)}.spL .c4{margin-right:106px}.spL{display:grid;grid-template-rows:auto minmax(90px,.8fr) auto minmax(170px,1.3fr);gap:4px}.c4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;font-size:14px;line-height:1.35}.c4 b{display:block;font-size:clamp(15px,1.05vw,19px);line-height:1.25}
+.reg{display:grid;grid-template-columns:minmax(0,1.45fr) 76px minmax(0,1.4fr);gap:clamp(12px,3.2vh,34px) 16px;align-items:center;align-content:center;font-size:clamp(15px,1.08vw,20px);line-height:1.3}.reg .hd{color:var(--mute);font-size:14px;font-weight:600}.reg .r2{font-weight:800;text-align:right}.reg .b{display:grid;grid-template-columns:minmax(0,1fr) max(96px,5.6vw);gap:10px;align-items:center;font-weight:800;white-space:nowrap}.reg .b i{display:block;height:22px;background:var(--brick);border-radius:0 4px 4px 0;min-width:2px}
+#l-low{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}#m-say.far{color:#5c4300;background:#ffefb8}
+/* 5 */
+#s5{background:var(--sun)}
+.end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,48px);}
+.end{grid-template-rows:minmax(110px,1fr) auto auto;row-gap:0}.end>div{display:grid;grid-row:span 3;grid-template-rows:subgrid}.end .num{margin-top:10px}.end p{margin-top:10px;font-size:clamp(16px,1.25vw,21px)}
+.end .num{font-size:clamp(34px,4.4vw,76px);white-space:nowrap}
+.not{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;align-items:center;background:var(--ink);color:#fff;border-radius:8px;padding:16px 22px}
+.not .btn{border-color:#fff}.not .btn:hover{background:#ffffff22}
+/* nav */
+nav{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);background:#fff;padding:6px clamp(12px,4vw,72px)}
+nav>*{flex:none}nav button{border:0;background:none;min-height:44px;padding:6px 14px;border-radius:6px;color:var(--mute);font-weight:600;font-size:15px}
+nav button:hover{background:var(--soft)}nav button[aria-current=step]{background:var(--ink);color:#fff}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.4;max-width:280px;z-index:6}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:820px){.not{padding:10px 18px}.not>span{font-size:14.5px;line-height:1.38}.not small{font-size:13px;line-height:1.35}.end p{font-size:15.5px;line-height:1.38;margin-top:6px}.steps3{margin-bottom:4px}.flow p,.find{line-height:1.34}.find{gap:9px}.two1{padding-top:10px}.sc.on{gap:12px}.sc{padding-top:22px;padding-bottom:12px}.read{gap:6px}.roof{padding:12px 16px}.foot{min-height:0}.calc>span{padding:3px 6px}.why{font-size:13.5px;line-height:1.35;padding-top:7px}.bar3 .num{font-size:26px!important}.say{font-size:17px}.sun{font-size:13.5px;line-height:1.33;gap:3px 4%}.sun>div{gap:3px}.sun i{height:13px}.read td,.read th{padding:3px 4px;font-size:15px}.read .r{padding-top:4px}#m-say{margin-bottom:2px!important}.btn{min-height:42px;padding-block:6px}.seg{margin-top:8px!important}.say{max-width:none}}
+@media(max-width:900px){body{display:block;overflow:auto;padding-bottom:64px}html,body{height:auto}.sc{height:auto;min-height:calc(100vh - 64px)}
+ .two,.ml,.end,.foot,.not,.why,.concl,.two1,#l-low,.spl,.flow{grid-template-columns:minmax(0,1fr)}.tray,.side .tray{height:340px}.plot .box{height:320px}.knobs{grid-template-columns:minmax(0,1fr)}#k-trust-box{margin:0}
+ nav{position:fixed;bottom:0;left:0;right:0;overflow-x:auto}nav button{flex:none}.flow{gap:20px}.flow>div::after{display:none}.spL{grid-template-rows:auto 110px auto 300px}.c4 span{font-size:12px}.end{align-content:start;grid-template-rows:none}.end>div{grid-row:auto;grid-template-rows:200px auto auto;margin-bottom:22px}}
+@media(max-width:560px){.spL .c4{margin-right:0}.c4{font-size:12px;gap:0 6px}.c4 b{font-size:13px}.c4 em{display:none}.reg{grid-template-columns:minmax(0,1.2fr) 62px minmax(0,1fr);gap:12px 8px}.reg .b{grid-template-columns:minmax(0,1fr)}.duel{grid-template-columns:minmax(0,1fr)}.roof{min-height:240px}.roof.done{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 130px auto}}
+@media(min-width:901px) and (max-height:720px){.steps3 button{min-height:30px;font-size:14px}.find{font-size:14.5px}.pn{gap:9px}.reg i{height:16px!important}.sc{padding-top:14px;padding-bottom:8px}.sc.on{gap:9px}h1{font-size:27px}.lead{font-size:15px;margin-top:2px}.seg{margin-top:6px!important}.tray{min-height:150px}.side{grid-template-rows:minmax(140px,1fr) auto;gap:6px}.side .tray{min-height:140px!important}.btn{min-height:38px;padding:4px 16px}.bar3 .num{font-size:23px!important}.say{font-size:16px}.bar3 .sm{font-size:13px}.knobs label{font-size:14.5px}.knobs p{font-size:13px;line-height:1.3}#k-trust-box{padding:6px 12px;margin:-6px 0}input[type=range]{height:28px}nav{padding-block:3px}nav button{min-height:38px}}
+</style>
+</head>
+<body>
+<main style="min-height:0">
+<section class="sc" id="s1" aria-label="Câu hỏi đầu tư">
+  <div><h1>Cùng một tỷ đồng, đầu tư pin mặt trời lên mái nào sinh ra nhiều điện hơn?</h1><p class="lead" id="d-sub"></p></div>
+  <div class="duel" id="duel"></div>
+  <div style="display:grid;gap:12px"><div class="foot"><p id="d-msg" aria-live="polite"></p><div class="seg"><button class="btn" id="d-eq">Hai mái bằng nhau</button><button class="btn pri" id="d-next">Cặp tiếp theo</button></div></div>
+  <div class="why" id="d-why"><span><b>Mỗi m² mái lắp được 0,14 kWp pin</b>Nhóm giả định 70% mặt mái dùng được, mỗi m² tấm pin có công suất 0,2 kWp.</span><span><b>Mỗi kWp pin tốn 12,5 triệu đồng</b>Đây là mức giả định, áp dụng cho mọi mái. Nhóm cũng đã thử mức 11 và 14 triệu.</span><span><b>Độ nắng lấy theo vị trí từng mái</b>Nguồn là bản đồ Global Solar Atlas. 1 số điện là 1 kWh.</span><span><b>Độ nắng đã so thử với một hệ thật</b>Hệ 986 kWp ở Bình Dương, tháng 5–10/2019: tổng lệch 1,3%, tháng nhiều nhất gần 10%. Hệ số 0,14 chưa được kiểm tra.</span></div></div>
+</section>
+<section class="sc" id="s2" aria-label="Chọn mái">
+  <div><h1 id="b-h"></h1><p class="lead">Bấm từng cách chọn để so sánh. Mỗi hình là một mái thật sẽ được lắp pin, bản đồ cho biết tiền đi về đâu. Lượng điện tính theo công thức, không dùng dự đoán ML.</p><div class="seg" id="b-rule" role="group" aria-label="Cách chọn mái" style="margin-top:12px"></div></div>
+  <div class="two"><div class="tray"><canvas id="tray2" role="img" aria-label="Các mái được chọn, vẽ đúng tỷ lệ"></canvas><span class="cap" id="tcap2"></span></div><div class="side"><div class="tray" style="background:#fff;min-height:170px"><canvas id="map2" role="img" aria-label="Vị trí các mái được chọn"></canvas></div><div class="sun" id="b-sun"></div></div></div>
+  <div style="display:grid;gap:12px"><p class="say" id="b-why" aria-live="polite"></p><div class="ctl" style="align-items:end"><div class="bar3" id="b-num"></div><div style="flex:1 1 300px;max-width:460px"><label for="b-bud" style="font-weight:600">Ngân sách tối đa: <output id="b-out"></output></label><input type="range" id="b-bud" min="0" max="6" step="1" value="3"></div></div></div>
+</section>
+<section class="sc" id="s3" aria-label="Kiểm định học máy">
+  <div><div class="steps3" id="m-steps" role="group" aria-label="Các bước kiểm định học máy"></div><h1 id="m-h"></h1><p class="lead" id="m-sub"></p></div>
+  <div class="pn" id="p1" style="grid-template-rows:auto auto minmax(min-content,1fr)">
+   <div class="seg" id="l-roof" role="group" aria-label="Chọn mái để xem"></div>
+   <div class="flow" id="l-flow"></div>
+   <div class="two1" id="l-low"><div class="box" style="--mh:150px"><svg id="l-chart" role="img" aria-label="Nhãn và số mô hình đoán của 4.980 mái"></svg></div><div class="find"><div class="bars" id="l-bars"></div><div id="l-say"></div></div></div>
+  </div>
+  <div class="pn" id="p2" style="grid-template-rows:auto minmax(min-content,1fr)">
+   <div class="seg" id="c-exp" role="group" aria-label="Chọn thông tin đưa cho mô hình"></div>
+   <div class="spl"><div class="spL"><div class="c4" id="c-head"></div><div class="c4" id="c-maps"></div><small class="mute"><i class="dot" style="background:#9cc0e6"></i>mái đã học <i class="dot" style="background:var(--ink);margin-left:12px"></i>mái đem ra kiểm tra. Bên dưới là điểm R², tối đa là 1.</small><div class="box" style="--mh:170px"><svg id="c-chart" role="img" aria-label="Điểm R² của năm mô hình qua bốn cách kiểm tra"></svg></div></div><div class="find" id="c-say" aria-live="polite"></div></div>
+  </div>
+  <div class="pn" id="p3" style="grid-template-rows:auto minmax(min-content,1fr)">
+   <div class="seg" id="m-dir" role="group" aria-label="Chọn thành phố để học và để đoán"></div>
+   <div class="ml"><div class="plot"><div class="box"><svg id="chart" role="img" aria-label="Lượng điện dự đoán theo cỡ mái"></svg></div><div style="padding:0 3px 0 61px"><input type="range" id="m-area" min="0" max="1000" value="380"><label for="m-area" style="font-weight:600">Kéo để đổi cỡ mái: <output id="m-out"></output></label></div></div>
+   <div class="read"><p class="say" id="m-say" aria-live="polite"></p><div id="m-read" style="display:grid;gap:8px"></div>
+   <p class="sm mute">Mỗi vạch nhỏ dưới đáy biểu đồ là một mái đã học, vùng vàng là cỡ mái to hơn mọi mái đã học. Chấm xám là nhãn của thành phố được đoán. Nhãn do nhóm tính theo công thức, chưa phải điện đo thật.</p></div></div>
+  </div>
+  <div class="pn" id="p4" style="grid-template-rows:minmax(min-content,1fr) auto">
+   <div class="two1" style="border:0;padding:0;align-items:stretch"><div class="reg" id="g-reg"></div><div class="find" id="g-say" style="gap:clamp(10px,2.4vh,26px)"></div></div>
+   <div class="concl"><b>Bước tiếp theo</b><p>Sau khi kiểm định, nhóm không dùng dự đoán ML làm đầu vào chính. Thay vào đó, nhóm dùng sản lượng ước tính theo công thức và MILP (bài toán tối ưu chọn mái trong ngân sách) để phân bổ tiền.</p><button class="btn" id="g-go">Sang phần chọn mái</button></div>
+  </div>
+</section>
+<section class="sc" id="s4" aria-label="Yêu cầu riêng">
+  <div class="ctl" style="flex-wrap:nowrap;align-items:start"><div><h1>Nếu nhà đầu tư có yêu cầu riêng, danh sách mái đổi ra sao?</h1><p class="lead">Ba thanh đầu là yêu cầu bạn tự đặt, không phải luật nhà nước. Thanh cuối là mức rủi ro giả định. Danh sách do bộ giải nhanh của demo chọn trong ngân sách tối đa 500 tỷ đồng, không phải MILP.</p></div><button class="btn" id="r-reset" style="flex:none">Bỏ hết yêu cầu</button></div>
+  <div class="two"><div class="tray"><canvas id="tray4" role="img" aria-label="Các mái được chọn, vẽ đúng tỷ lệ"></canvas><span class="cap" id="tcap4"></span></div><div class="tray" style="background:#fff"><canvas id="map4" role="img" aria-label="Vị trí các mái được chọn"></canvas></div></div>
+  <div style="display:grid;gap:14px"><div class="knobs" id="knobs"></div><div class="bar3" id="r-num"></div>
+  <div class="concl"><b>Kết luận</b><p id="r-h" aria-live="polite"></p><button class="btn" id="r-go">Xem đề xuất</button></div>
+  </div>
+</section>
+<section class="sc" id="s5" aria-label="Đề xuất">
+  <div class="ctl" style="flex-wrap:nowrap;align-items:start"><div><h1 id="e-h"></h1><p class="lead" id="e-sub"></p></div><button class="btn" id="e-back" style="flex:none">Đổi yêu cầu</button></div>
+  <div class="end" id="end"></div>
+  <div class="not"><b>Cần làm rõ trước<br>khi đầu tư</b><span><b>Danh sách này do bộ giải nhanh trong demo chọn, không phải danh mục MILP cơ sở 231 mái trong báo cáo.</b> Lượng điện là số ước tính, không phải điện đo thật, mới so thử độ nắng với một hệ thống thật ở Bình Dương. Giá lắp 12,5 triệu đồng mỗi kWp là giả định. Danh sách trong demo chưa tính vật che nắng, sức chịu tải của mái, tiền bán điện và thời gian hoàn vốn. 4.980 mái trong dữ liệu chưa đại diện cho cả hai thành phố.<br><small>Nguồn: mái khảo sát World Bank (CC BY 4.0), © OpenStreetMap contributors (ODbL), PVOUT Global Solar Atlas. Trong 244 tổ hợp yêu cầu đã thử với ngân sách 500 tỷ đồng, sản lượng sau điều chỉnh rủi ro của bộ giải nhanh thấp hơn MILP tối đa khoảng 0,21%. Kết quả không đại diện cho mọi tổ hợp yêu cầu.</small></span><button class="btn" id="csv" style="max-width:230px">Tải danh sách theo yêu cầu riêng</button></div>
+</section>
+</main>
+<nav aria-label="Các phần demo"><span id="steps" style="display:flex;gap:4px"></span></nav>
+<div id="tip" hidden></div>
+<script>/*SOLVER*/</script>
+<script>const D=/*DATA*/;</script>
+<script>
+{
+const $=i=>document.getElementById(i),N=D.a.length,CAPEX=12.5,BUD=[50,100,250,500,1000,1500,2000];
+const f=(x,d=0)=>x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(x,d=2)=>{const r=+x.toFixed(d);return(r>0?'+':r<0?'−':'')+f(Math.abs(r),d)+'%'};
+const ix=id=>D.id.indexOf(id),city=i=>D.s[i]===2?'Đà Nẵng':'TP.HCM',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const perTy=i=>D.g[i]/(D.k[i]*CAPEX/1000); // kWh/năm cho mỗi tỷ đồng
+const ringBox=q=>{let w=0,h=0;for(let j=0;j<q.length;j+=2){w=Math.max(w,q[j]);h=Math.max(h,q[j+1])}return[w/10,h/10]};
+const BOX=D.q.map(ringBox);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),C={blue:css('--blue'),brick:css('--brick'),ink:css('--ink'),mute:css('--mute')};
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+function poly(g,i,x,y,s){const q=D.q[i],h=BOX[i][1];g.beginPath();for(let j=0;j<q.length;j+=2)g[j?'lineTo':'moveTo'](x+q[j]/10*s,y+(h-q[j+1]/10)*s);g.closePath();g.fill()}
+/* khay mái: xếp hộp bao theo hàng, cùng một tỷ lệ */
+function pack(L,W,H,s){const gap=2.5;let x=0,y=0,row=0;const out=[];for(const i of L){const w=BOX[i][0]*s,h=BOX[i][1]*s;if(w>W)return null;if(x+w>W){x=0;y+=row+gap;row=0}if(y+h>H)return null;out.push([i,x,y]);x+=w+gap;row=Math.max(row,h)}return out}
+function scale(L,W,H){let a=.01,b=8;for(let n=0;n<22;n++){const m=(a+b)/2;pack(L,W,H,m)?a=m:b=m}return a}
+const byH=L=>[...L].sort((x,y)=>BOX[y][1]-BOX[x][1]);
+const anim={};
+function tray(c,L,lists,colr,pad=16,top=48){const[g,W,H]=fit(c),bot=30,w=W-2*pad,h=H-top-bot;if(w<20||h<20)return;
+ const s=Math.min(...lists.map(l=>scale(byH(l),w,h))),P=pack(byH(L),w,h,s)||[];
+ const bar=[10,20,50,100,200,500].filter(m=>m*s<w*.3).pop()||10;
+ cancelAnimationFrame(anim[c.id]);const t0=performance.now();
+ const draw=t=>{const e=calm?1:Math.min(1,(t-t0)/650),n=Math.ceil(P.length*Math.max(0,e));g.clearRect(0,0,W,H);
+  for(let j=0;j<n;j++){const[i,x,y]=P[j];g.fillStyle=colr(i);poly(g,i,pad+x,top+y,s)}
+  g.fillStyle=C.ink;g.fillRect(pad,H-14,bar*s,3);g.font='14px "Be Vietnam Pro",sans-serif';g.fillText(bar+' m',pad+bar*s+8,H-9);
+  if(e<1)anim[c.id]=requestAnimationFrame(draw)};
+ draw(calm?t0+999:t0);hit[c.id]=(mx,my)=>{for(const[i,x,y]of P)if(mx>=pad+x&&mx<=pad+x+BOX[i][0]*s&&my>=top+y&&my<=top+y+BOX[i][1]*s)return i;return -1}}
+/* bản đồ */
+const hit={},EXT={hcm:[106.35,107.03,10.37,11.165],dn:[107.9,108.345,15.9,16.225]};
+function map(c,L,colr){const[g,W,H]=fit(c);if(W<20)return;const pts=[];
+ const frame=(k,x0,yt,w,ht,name,test)=>{const y0=yt+46,h=ht-46,[a,b,lo,hi]=EXT[k],kx=Math.cos((lo+hi)/2*Math.PI/180),s=Math.min(w/((b-a)*kx),h/(hi-lo)),ox=x0+(w-(b-a)*kx*s)/2,oy=y0+(h-(hi-lo)*s)/2,X=v=>ox+(v-a)*kx*s,Y=v=>oy+(hi-v)*s;
+  g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();g.fillStyle='#e9ebe8';g.strokeStyle='#fff';g.lineWidth=1;for(const r of D.base[k]){g.beginPath();for(let j=0;j<r.length;j+=2)g[j?'lineTo':'moveTo'](X(r[j]),Y(r[j+1]));g.closePath();g.fill();g.stroke()}
+  g.fillStyle='#a9b0b6';for(let i=0;i<N;i++)if(test(D.s[i]))g.fillRect(X(D.x[i])-.6,Y(D.y[i])-.6,1.2,1.2);
+  for(const i of L)if(test(D.s[i])){const x=X(D.x[i]),y=Y(D.y[i]),r=2.4+Math.sqrt(D.a[i])/22;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=colr(i);g.globalAlpha=.8;g.fill();g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=.8;g.stroke();pts.push([i,x,y,r])}
+  g.restore();let sp=0;for(const i of L)if(test(D.s[i]))sp+=D.k[i]*CAPEX/1000;
+  g.fillStyle=C.ink;g.font='600 16px "Be Vietnam Pro",sans-serif';g.fillText(name,x0+4,yt+18);g.font='14px "Be Vietnam Pro",sans-serif';g.fillText(f(sp)+' tỷ đồng',x0+4,yt+38)};
+ const hh=H*.68;if(c.id==='map2'||W>H*1.05){frame('hcm',0,0,W*.52,H,'TP.HCM',s=>s<2);frame('dn',W*.54,0,W*.46,H,'Đà Nẵng',s=>s===2)}else{frame('hcm',0,0,W,hh-6,'TP.HCM',s=>s<2);frame('dn',0,hh+2,W,H-hh-4,'Đà Nẵng',s=>s===2)}
+ hit[c.id]=(mx,my)=>{let b=-1,bd=12;for(const[i,x,y,r]of pts){const d=Math.hypot(mx-x,my-y)-r;if(d<bd){bd=d;b=i}}return b}}
+const SRC=['Khảo sát World Bank','Đường bao OSM','Đường bao OSM'],TYP=['công trình công','công nghiệp, thương mại','nhà ở','chưa rõ loại'];
+for(const id of['tray2','map2','tray4','map4']){const c=$(id),t=$('tip');c.onmousemove=e=>{const r=c.getBoundingClientRect(),i=hit[id]?hit[id](e.clientX-r.left,e.clientY-r.top):-1;if(i<0){t.hidden=true;return}
+ t.textContent=`${D.wn[D.w[i]]}, ${city(i)}. ${f(D.a[i])} m², ${TYP[D.t[i]]}. Chi phí lắp ${f(D.k[i]*CAPEX/1000,2)} tỷ đồng, được ${f(D.g[i])} số điện mỗi năm. ${D.s[i]?'Chưa khảo sát':'Đã khảo sát'}.`;t.hidden=false;t.style.left=Math.min(e.clientX+14,innerWidth-296)+'px';t.style.top=Math.min(e.clientY+14,innerHeight-130)+'px'};c.onmouseleave=()=>t.hidden=true}
+/* 1. đoán thử */
+const DU=[
+ {p:['OSM_DAN_0822','OSM_HCM_0540'],s:'Vốn có hạn, nên cần biết đặt tiền vào mái nào trước. Lượt 1 trên 3: đây là hai mái thật, vẽ cùng tỷ lệ. Bấm vào mái bạn sẽ chọn, rồi xem phép tính.',m:(a,b)=>`Mái nhỏ lợi hơn ${f((perTy(b)/perTy(a)-1)*100,1)}%. Một tỷ đồng mua 80 kWp pin ở đâu cũng vậy, nên khác biệt nằm ở dòng tô vàng: độ nắng.`},
+ {p:['BLD_333','BLD_126'],s:'Lượt 2 trên 3. Hai mái ở cùng một phường, mái bên trái to gần gấp đôi. Mái nào lợi hơn trên mỗi tỷ đồng?',m:()=>'Hai mái cho kết quả bằng nhau vì độ nắng như nhau. Mái to lắp được nhiều pin hơn, nhưng số tiền bỏ ra cũng tăng theo.'},
+ {p:['BLD_166','BLD_329'],x:['mái thoáng, đồ vật che dưới 10%','mái vướng, đồ vật che trên 30%'],s:'Lượt 3 trên 3. Hai mái to gần bằng nhau, nhưng một mái có nhiều đồ vật che. Theo bạn, phép tính sẽ chọn mái nào?',m:(a,b)=>`Phép tính chọn mái bị vướng, cho là hơn ${f((perTy(b)/perTy(a)-1)*100,1)}%, vì nó chỉ biết diện tích và nắng, không biết trên mái có gì. Vì vậy trước khi rót vốn vẫn cần người đi kiểm tra mái.`}];
+let du=0,ans=null;
+function duel(){const d=DU[du],I=d.p.map(ix),v=I.map(perTy),tie=Math.abs(v[0]/v[1]-1)<.001,best=tie?2:+(v[1]>v[0]);
+ $('d-sub').textContent=d.s;$('d-why').style.visibility=ans===null?'hidden':'';$('duel').innerHTML=I.map((i,j)=>`<button class="roof${ans!==null?' done':''}${ans!==null&&(best===j||best===2)?' win':''}" id="r${j}" ${ans!==null?'disabled':''}><span><b>${D.wn[D.w[i]]}, ${city(i)}</b>${f(D.a[i])} m²${d.x?', '+d.x[j]:''}</span><span class="box" style="--mh:120px"><canvas id="rc${j}"></canvas></span>${ans!==null?`<span class="calc"><span>Mái này lắp tối đa (hết ${f(D.k[i]*CAPEX/1000,D.k[i]*CAPEX<1e3?2:1)} tỷ đồng):<em>${f(D.a[i])} m² × 0,14<b>${f(D.k[i],D.k[i]<100?1:0)} kWp</b></em></span><span>Mỗi 1 tỷ đồng mua được:<em>1 tỷ ÷ 12,5 triệu<b>80 kWp</b></em></span><span class="hot">Mỗi ngày, 1 kWp ở đây cho:<em>theo độ nắng tại mái<b>${f(D.v[i],3)} số điện</b></em></span><span class="tot">Vậy mỗi năm, 1 tỷ đồng cho:<em>80 × ${f(D.v[i],3)} × 365<b>${f(Math.round(perTy(i)/100)*100)} số điện</b></em></span></span>`:''}${ans===j||ans===2?'<span class="tag">Bạn chọn</span>':''}</button>`).join('');
+ const cv=[$('rc0'),$('rc1')].map(fit),s=Math.min(...I.map((i,j)=>Math.min((cv[j][1]-20)/BOX[i][0],(cv[j][2]-34)/BOX[i][1])));
+ I.forEach((i,j)=>{const[g,W,H]=cv[j];g.fillStyle=ans!==null&&best!==2&&best!==j?'#9aa3ac':C.blue;poly(g,i,(W-BOX[i][0]*s)/2,(H-22-BOX[i][1]*s)/2+2,s);const m=[5,10,20,50].filter(m=>m*s<W*.35).pop()||5;g.fillStyle=C.ink;g.fillRect(0,H-8,m*s,3);g.font='14px "Be Vietnam Pro",sans-serif';g.fillText(m+' m',m*s+8,H-3);$('r'+j).onclick=()=>{ans=j;duel()}});
+ $('d-msg').textContent=ans===null?'':(du===2?(ans===1?'Đúng như phép tính. ':'Bạn nghĩ hợp lý, nhưng phép tính lại khác. '):ans===best?'Bạn đoán đúng. ':'Chưa đúng. ')+d.m(...I);$('d-eq').hidden=ans!==null;$('d-next').hidden=ans===null;$('d-next').textContent=du<2?'Cặp tiếp theo':'Học máy có giúp được không?'}
+$('d-eq').onclick=()=>{ans=2;duel()};$('d-next').onclick=()=>{if(du<2){du++;ans=null;duel()}else{s3=1;go(3)}};
+/* 2. chi ngân sách */
+const RU=[['area','Mái to nhất trước'],['ratio','Nơi nắng tốt nhất trước'],['milp','Để máy tính tìm danh sách tốt nhất (MILP)']];let rule='area';const memo={};
+function runs(B){return memo[B]??=(()=>{const o={B,capex:CAPEX};return{area:solve(D,{...o,rule:'area'}),ratio:solve(D,o),milp:sum(D,D.milp[B],o)}})()}
+function chips(el,list,cur,fn){el.innerHTML=list.map(([k,l])=>`<button class="btn${k===cur?' on':''}" aria-pressed="${k===cur}" data-k="${k}">${l}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.k))}
+const nums=(el,a)=>el.innerHTML=a.map(([l,v])=>`<div><span class="sm">${l}</span><span class="num" style="font-size:clamp(24px,2.5vw,42px)">${v}</span></div>`).join('');
+const money=B=>f(B)+' tỷ đồng';
+const HV=D.v.filter((_,i)=>D.s[i]<2),DV=D.v.filter((_,i)=>D.s[i]===2),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,top=a=>a.reduce((x,y)=>Math.max(x,y)),low=a=>a.reduce((x,y)=>Math.min(x,y)),dTop=top(DV);
+const need=D.k.reduce((s,k,i)=>s+(D.v[i]>dTop?k*CAPEX/1000:0),0);
+function sun(r,B){const a=3.3,b=4.25,P=v=>(v-a)/(b-a)*100,V=r.pick.map(i=>D.v[i]),mn=low(V),nd=r.pick.filter(i=>D.s[i]===2).length,nh=r.n-nd,td=r.dn*B,th=r.c/1000-td,dif=(1-avg(DV)/avg(HV))*100,
+ bar=(A,c)=>`<i><u style="left:${P(low(A))}%;width:${P(top(A))-P(low(A))}%;background:${c}"></u>${rule==='area'?'':`<s style="left:${P(mn)}%"></s>`}</i><small>Độ nắng: ${f(low(A),2)} đến ${f(top(A),2)}</small>`,
+ T=rule==='area'?[['Nhiều mái rất to',`${f(nh)} trong ${f(r.n)} mái được chọn nằm ở đây, nên thành phố nhận ${f(th)} tỷ đồng.`],[nd?`Chỉ có ${nd} mái đủ to`:'Chưa có mái đủ to',nd?`Đà Nẵng nhận ${f(td)} tỷ đồng nhờ ${nd} mái này. Nắng trung bình yếu hơn TP.HCM ${f(dif)}%, nhưng cách chọn này không xét tới nắng.`:`Với ngân sách này, tiền đã dùng hết cho những mái to hơn ở TP.HCM.`]]
+ :rule==='ratio'?[['Ưu tiên trước vì nắng tốt hơn',`Mọi mái được chọn đều đạt từ ${f(mn,2)} trở lên, nên mỗi tỷ đồng ở đây cho nhiều điện hơn.`],['Xếp sau vì nắng yếu hơn',`Mái nắng nhất đạt ${f(dTop,2)}, dưới mức được chọn. Giá lắp giả định như nhau, nên phải có khoảng ${f(Math.round(need/100)*100)} tỷ đồng mới tới lượt Đà Nẵng.`]]
+ :[['Máy tính cũng ưu tiên nơi này',`Máy dò nhiều cách ghép mái để dùng tiền hiệu quả nhất. Mọi mái được chọn đều đạt từ ${f(mn,2)} trở lên.`],['Máy tính không chọn mái nào',`Máy được phép chọn Đà Nẵng. Nhưng chuyển tiền sang mái nắng nhất ở đây, chỉ đạt ${f(dTop,2)}, thì lượng điện sẽ giảm.`]];
+ $('b-sun').innerHTML=[['TP.HCM',HV,C.blue],['Đà Nẵng',DV,'#8d969f']].map(([n,A,c],j)=>`<div><b>${n}: ${T[j][0][0].toLowerCase()+T[j][0].slice(1)}</b>${bar(A,c)}<span>${T[j][1]}</span></div>`).join('')+`<small class="key">Độ nắng là số điện 1 kWp pin cho mỗi ngày.${rule==='area'?'':' <span class="cutl">Vạch đỏ là mức thấp nhất được chọn.</span>'}</small>`}
+function spend(){const B=BUD[$('b-bud').value],R=runs(B),r=R[rule],col=rule==='area'?C.brick:C.blue;$('b-bud').style.setProperty('--f',$('b-bud').value/6*100+'%');
+ $('b-h').textContent=`Có ${money(B)} thì nên đầu tư vào những mái nào trước?`;$('b-out').textContent=money(B);chips($('b-rule'),RU,rule,k=>{rule=k;spend()});
+ $('tcap2').textContent='Các mái được chọn, vẽ cùng tỷ lệ';
+ const med=[...r.pick].map(i=>D.a[i]).sort((a,b)=>a-b)[r.n>>1];
+ nums($('b-num'),[['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được lắp',f(r.n)],['Điện ước tính/năm',f(r.g/1e6,1)+' triệu số'],['Cỡ mái thường gặp',f(med)+' m²'],['Tiền cho Đà Nẵng',f(r.dn*100,1)+'%']]);
+ $('b-why').textContent=rule==='area'?`Với ${money(B)}, cách này lắp được ${f(r.n)} mái rất to. Đây là lựa chọn nhiều người nghĩ tới đầu tiên, nên nhóm lấy làm mốc so sánh.`:rule==='ratio'?`Vẫn ${money(B)}, chỉ đổi thứ tự chọn mái (bộ giải nhanh), mỗi năm có thêm ${f((r.g-R.area.g)/1e6,1)} triệu số điện (tăng ${f((r.g/R.area.g-1)*100,2)}%) so với chọn mái to nhất.`:`MILP tìm danh sách có sản lượng công thức cao nhất. Cách ưu tiên nơi nắng tốt chỉ kém ${(v=>v<.0001?'dưới 0,0001':f(v,4))((1-R.ratio.g/R.milp.g)*100)}%, nên có thể dùng để giải thích với nhà đầu tư.`;
+ sun(r,B);tray($('tray2'),r.pick,[R.area.pick,R.ratio.pick,R.milp.pick],()=>col);map($('map2'),r.pick,()=>col)}
+$('b-bud').oninput=spend;
+/* 3. học máy: mọi điểm số lấy từ D.r (ml_benchmark.csv, e2_decision_regret.csv), không huấn luyện trong trình duyệt */
+const R=D.r,f4=v=>f(v,4),MN={LR_log:'Đường thẳng',LightGBM:'LightGBM',XGBoost:'XGBoost',RandomForest:'Random Forest',MLP:'Mạng nơ-ron'},EX=[['E1','Chỉ diện tích'],['E2','Thêm hình dạng mái'],['E4','Diện tích và độ nắng']];
+const S3=[['Học lại công thức','Mô hình đạt điểm gần tuyệt đối. Nó đã học được gì?','Trước khi chọn mái, nhóm thử dùng học máy (ML) để đoán lượng điện. Bấm một mái thật để xem mô hình học và đoán ra sao.'],['Đổi cách kiểm tra','Kiểm tra khó hơn, điểm có còn cao không?','Cùng các mô hình đó, nhóm đổi cách giấu mái đi để kiểm tra. Càng sang phải, mái kiểm tra càng khác mái đã học.'],['Phạm vi áp dụng','Mô hình dùng được tới cỡ mái nào?',''],['Kết luận','Điểm dự đoán cao chưa chắc giúp quyết định tốt hơn','Nhóm cho mỗi cách chọn cùng 500 tỷ đồng, rồi so lượng điện với danh sách tốt nhất tìm được.']];
+let s3=1;
+function ml(){$('m-steps').innerHTML=S3.map(([n],j)=>`<button data-p="${j+1}" ${s3===j+1?'aria-current="step"':''}>${j+1}. ${n}</button>`).join('');$('m-steps').onclick=e=>{const p=+e.target.dataset.p;if(p){s3=p;ml()}};
+ for(let j=1;j<=4;j++)$('p'+j).hidden=j!==s3;$('m-h').textContent=S3[s3-1][1];$('m-sub').textContent=S3[s3-1][2];[learn,check,reach,verdict][s3-1]()}
+/* 3.1 học lại công thức */
+let lr0='OSM_DAN_0822';const mV=avg(D.v);
+function learn(){const i=ix(lr0),p=R.oof[i],e=(p/D.g[i]-1)*100,fo=R.blk[i];let nt=0;for(const c of R.blk)if(c!==fo)nt++;
+ chips($('l-roof'),['OSM_DAN_0822','OSM_HCM_0540','BLD_333'].map(k=>[k,`${D.wn[D.w[ix(k)]]}, ${f(D.a[ix(k)])} m²`]),lr0,k=>{lr0=k;learn()});
+ $('l-flow').innerHTML=[['Thông tin đầu vào',`${f(D.a[i])} m²<small>Độ nắng ${f(D.v[i],3)}</small>`,'Diện tích đo từ bản đồ mái. Độ nắng lấy từ Global Solar Atlas.'],
+  ['Nhãn do công thức tạo',`${f(D.g[i])}<small>số điện mỗi năm</small>`,`0,14 × ${f(D.a[i])} × ${f(D.v[i],3)} × 365. Đây chưa phải điện đo thật.`],
+  ['Mô hình học',`${f(nt)} mái khác`,'Mô hình đường thẳng chỉ được xem diện tích và nhãn của các mái này. Mái đang xét được giấu đi.'],
+  ['Mô hình đoán',`${f(p)}<small>lệch ${sg(e,1)} so với nhãn</small>`,`Lệch chủ yếu vì mô hình không biết độ nắng. Mái này nắng ${D.v[i]<mV?'yếu':'tốt'} hơn mức trung bình ${f(mV,2)}.`],
+  ['Đọc kết quả',`R² ${f4(R.r2.E1.LR_log[1])}`,'Mô hình đoán lại nhãn rất sát. Nhãn lại do công thức tạo ra, nên nó đang học lại công thức.']].map(([t,m,s],j)=>`<div${j===1||j===4?' class="key"':''}><b>${t}</b><div class="mid">${m}</div><p>${s}</p></div>`).join('');
+ $('l-bars').innerHTML='<span class="hd">Mô hình đường thẳng được biết</span><span></span><b class="hd">Điểm R²</b>'+[['E1','Chỉ diện tích mái'],['E2','12 đặc điểm về cỡ và hình dạng'],['E4','Diện tích và độ nắng']].map(([k,t])=>`<span>${t}</span><span class="tk"><i style="width:${R.r2[k].LR_log[1]*100}%"></i></span><b>${f4(R.r2[k].LR_log[1])}</b>`).join('');
+ $('l-say').innerHTML=`<span><b>Chỉ cần diện tích là gần đủ</b>Thêm hình dạng mái không làm điểm tăng. Thêm độ nắng thì mô hình có đủ hai thành phần của công thức, nên điểm làm tròn thành ${f4(R.r2.E4.LR_log[1])}.</span>`;lchart(i)}
+function lchart(i){const S=$('l-chart'),W=S.clientWidth,H=S.clientHeight,l=66,t=22,b=24;if(W<50||H<50)return;const y0=4e3,y1=1e7,X=v=>l+Math.log(v/y0)/Math.log(y1/y0)*(W-l-10),Y=v=>H-b-Math.log(v/y0)/Math.log(y1/y0)*(H-t-b);let o='';
+ for(const v of[1e4,1e5,1e6,1e7])o+=`<line x1="${l}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6e9"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end">${f(v/1000)}</text>`+(v<1e7?`<text x="${X(v)}" y="${H-5}" text-anchor="middle">${f(v/1000)}</text>`:'');
+ o+=`<path d="${D.g.map((v,j)=>`M${X(v).toFixed(1)},${Y(R.oof[j]).toFixed(1)}h0`).join('')}" stroke="#8d969f" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5"/><line x1="${X(y0)}" y1="${Y(y0)}" x2="${X(y1)}" y2="${Y(y1)}" stroke="${C.blue}" stroke-width="1.5"/>`;
+ o+=`<circle cx="${X(D.g[i])}" cy="${Y(R.oof[i])}" r="8" fill="${C.blue}" stroke="#fff" stroke-width="2"/><text x="${l+10}" y="${t+16}">Số mô hình đoán (nghìn số điện)</text><text x="${W-10}" y="${H-b-10}" text-anchor="end">Nhãn (nghìn số điện)</text><text x="${W-10}" y="${H-b-46}" text-anchor="end">Mỗi chấm là một mái.</text><text x="${W-10}" y="${H-b-28}" text-anchor="end">Đường xanh: đoán đúng bằng nhãn</text>`;S.innerHTML=o}
+/* 3.2 đổi cách kiểm tra */
+let ex='E1';const CK=[['Chia ngẫu nhiên','Mái kiểm tra nằm xen giữa các mái đã học',i=>R.rnd[i]==='0'?2:1],['Chia theo khối','Giấu trọn từng cụm mái liền nhau',i=>R.blk[i]==='0'?2:1],['Đà Nẵng → TP.HCM','Học một thành phố, đoán thành phố kia',i=>D.s[i]===2?1:D.s[i]===1?2:0],['TP.HCM → Đà Nẵng','Học một thành phố, đoán thành phố kia',i=>D.s[i]===1?1:D.s[i]===2?2:0]];
+const qt=(a,p)=>[...a].sort((x,y)=>x-y)[Math.floor(p*(a.length-1))],XE=[0,1].map(c=>{const I=D.a.map((_,i)=>i).filter(i=>(D.s[i]===2)===!!c),X=I.map(i=>D.x[i]),Y=I.map(i=>D.y[i]);return[I,qt(X,.02),qt(X,.98),qt(Y,.02),qt(Y,.98)]});
+function mini(c,cls){const[g,W,H]=fit(c);if(W<20)return;XE.forEach(([I,a,b,lo,hi],k)=>{const w=W/2-6,x0=k*(W/2+3)+3,kx=Math.cos((lo+hi)/2*Math.PI/180),s=Math.min((w-6)/((b-a)*kx),(H-24)/(hi-lo)),ox=x0+(w-(b-a)*kx*s)/2,oy=20+(H-24-(hi-lo)*s)/2;
+  for(const z of[1,2]){g.fillStyle=z===2?C.ink:'#9cc0e6';for(const i of I){if(cls(i)!==z||D.x[i]<a||D.x[i]>b||D.y[i]<lo||D.y[i]>hi)continue;g.fillRect(ox+(D.x[i]-a)*kx*s-1,oy+(hi-D.y[i])*s-1,2.1,2.1)}}
+  g.fillStyle='#566170';g.font='13px "Be Vietnam Pro",sans-serif';g.fillText(W<110?(k?'ĐN':'HCM'):k?'Đà Nẵng':'TP.HCM',x0,13)})}
+function check(){chips($('c-exp'),EX,ex,k=>{ex=k;check()});
+ $('c-head').innerHTML=CK.map(([t,s])=>`<span><b>${t}</b><em style="font-style:normal">${s}</em></span>`).join('');
+ if(!$('cm0'))$('c-maps').innerHTML=CK.map((_,j)=>`<span class="box" style="--mh:90px"><canvas id="cm${j}" role="img" aria-label="${CK[j][0]}: mái đã học và mái kiểm tra"></canvas></span>`).join('');CK.forEach((k,j)=>mini($('cm'+j),k[2]));
+ const S=$('c-chart'),W=S.clientWidth,H=S.clientHeight,q=R.r2[ex],nar=W<560,t=20,b=12,y0=.55,X=j=>(j+.5)*(nar?W:W-106)/4,Y=v=>t+(1-v)/(1-y0)*(H-t-b);if(W<50)return;let o='';
+ for(const v of[.6,.8,1])o+=`<line x1="34" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6e9"/><text x="0" y="${Y(v)+5}">${f(v,1)}</text>`;
+ const col=m=>m==='LR_log'?C.blue:m==='LightGBM'?C.brick:'#a4abb2',ms=['RandomForest','XGBoost','MLP','LightGBM','LR_log'];
+ for(const m of ms)o+=`<path d="M${q[m].map((v,j)=>X(j)+','+Y(v)).join('L')}" fill="none" stroke="${col(m)}" stroke-width="${m==='LR_log'||m==='LightGBM'?3:2}"/>`+q[m].map((v,j)=>`<circle cx="${X(j)}" cy="${Y(v)}" r="${m==='LR_log'||m==='LightGBM'?6:4}" fill="${col(m)}" stroke="#fff" stroke-width="2"><title>${MN[m]}, ${CK[j][0]}: ${f4(v)}</title></circle>`).join('');
+ for(let j=0;j<(nar?4:3);j++)o+=`<text x="${X(j)}" y="${Y(q.LR_log[j])-10}" text-anchor="middle" font-weight="600">${f4(q.LR_log[j])}</text><text x="${X(j)-(j===1&&!nar?8:0)}" y="${Y(q.LightGBM[j])+(j===3?-12:22)}" text-anchor="${j===1&&!nar?'end':'middle'}" font-weight="600">${f4(q.LightGBM[j])}</text>`;
+ if(!nar){const L=ms.map(m=>({m,y:Y(q[m][3])+5})).sort((a,b)=>a.y-b.y);L[0].y=Math.max(12,L[0].y-7);for(let i=1;i<L.length;i++)L[i].y=Math.max(L[i].y,L[i-1].y+17);for(const{m,y}of L)o+=`<text x="${X(3)+12}" y="${y}" font-weight="${m==='LR_log'||m==='LightGBM'?600:400}">${MN[m]+' '+f4(q[m][3])}</text>`}
+ S.innerHTML=o;const df=m=>Math.abs(q[m][0]-q[m][1]),dq=ms.reduce((a,m)=>df(m)>df(a)?m:a),dm=df(dq),big=s=>D.a.filter((a,i)=>D.s[i]===s&&a>=2000).length,cn=s=>D.s.filter(x=>x===s).length;
+ $('c-say').innerHTML=`<span><b>Giấu theo khối, điểm gần như không đổi</b>So với chia ngẫu nhiên, điểm chênh nhiều nhất ${f4(dm)} (${MN[dq]}). Nhãn phụ thuộc chủ yếu vào diện tích, nên giấu một khu vực chưa làm bài toán khó hơn nhiều.</span><span><b>Sang thành phố khác, điểm mới tách ra</b>LightGBM còn ${f4(Math.min(q.LightGBM[2],q.LightGBM[3]))} khi ${q.LightGBM[2]<q.LightGBM[3]?'học Đà Nẵng, đoán TP.HCM':'học TP.HCM, đoán Đà Nẵng'}. Điểm thấp nhất của đường thẳng vẫn là ${f4(Math.min(q.LR_log[2],q.LR_log[3]))}.</span><span><b>Lý do nằm ở các mái to</b>Dữ liệu OpenStreetMap dùng để học chỉ có ${big(1)} trong ${f(cn(1))} mái TP.HCM và ${big(2)} trong ${f(cn(2))} mái Đà Nẵng rộng từ 2.000 m². Mô hình cây không suy ra được cỡ mái nó ít gặp.</span>`}
+/* 3.3 phạm vi áp dụng */
+const MD=[['osm_hcmc','Học ở TP.HCM, đoán cho Đà Nẵng'],['osm_danang','Học ở Đà Nẵng, đoán cho TP.HCM']];let md='osm_hcmc';const A0=30,A1=42000;
+const areaOf=t=>A0*(A1/A0)**t,near=(m,a)=>m.grid[Math.max(0,Math.min(239,Math.round(Math.log(a/A0)/Math.log(A1/A0)*239)))];
+function reach(){const m=D.ml[md],S=$('chart'),W=S.clientWidth,H=S.clientHeight,l=74,r=16,t=26,b=44;chips($('m-dir'),MD,md,k=>{md=k;reach()});if(W<50||H<50)return;
+ const a=areaOf($('m-area').value/1000);$('m-area').style.setProperty('--f',$('m-area').value/10+'%');$('m-out').textContent=f(a)+' m²';$('m-sub').textContent=`Hai mô hình học từ các mái ở ${md==='osm_hcmc'?'TP.HCM':'Đà Nẵng'}, rồi đoán lượng điện cho ${md==='osm_hcmc'?'Đà Nẵng':'TP.HCM'}. Kéo thanh dưới biểu đồ để xem chỗ nào có nhiều dữ liệu, chỗ nào chưa có.`;
+ const X=v=>l+Math.log(v/A0)/Math.log(A1/A0)*(W-l-r),y0=5e3,y1=1.2e7,Y=v=>H-b-Math.log(v/y0)/Math.log(y1/y0)*(H-t-b);
+ const lr=v=>Math.exp(m.b0+m.coef*Math.log(v)),tr=v=>.14*v*m.pvte*365;let h='';
+ for(const v of[1e4,1e5,1e6,1e7])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6e9"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end">${f(v/1000)}</text>`;
+ for(const v of[100,1000,10000])h+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${f(v)}</text>`;
+ h+=`<text x="${l}" y="14">Điện mỗi năm (nghìn số)</text><text x="${W-r}" y="${H-4}" text-anchor="end">Cỡ mái, m²</text>`;
+ h+=`<rect x="${X(m.maxA)}" y="${t}" width="${Math.max(0,W-r-X(m.maxA))}" height="${H-t-b}" fill="#ffcb1f" opacity=".28"/>`;
+ {const sT=md==='osm_hcmc'?1:2;h+='<path d="'+D.a.map((v,i)=>D.s[i]===sT?`M${X(v).toFixed(1)},${H-b}v-9`:'').join('')+`" stroke="${C.blue}" stroke-width="1" opacity=".35"/>`+(W<560?'':`<text x="${W-r}" y="14" text-anchor="end" font-weight="600">Vùng vàng: ngoài phạm vi đã học</text>`)}
+ h+=m.te.map(i=>`<circle cx="${X(D.a[i]).toFixed(1)}" cy="${Y(D.g[i]).toFixed(1)}" r="2.4" fill="#8d969f" opacity=".55"/>`).join('');
+ const path=fn=>'M'+Array.from({length:240},(_,j)=>{const v=areaOf(j/239);return X(v).toFixed(1)+','+Y(fn(v,j)).toFixed(1)}).join('L');
+ h+=`<path d="${path(lr)}" fill="none" stroke="${C.blue}" stroke-width="2.5"/><path d="${path((v,j)=>m.grid[j])}" fill="none" stroke="${C.brick}" stroke-width="2.5"/>`;
+ h+=`<line x1="${X(a)}" x2="${X(a)}" y1="${t}" y2="${H-b}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${X(a)}" cy="${Y(lr(a))}" r="8" fill="${C.blue}" stroke="#fff" stroke-width="2"/><circle cx="${X(a)}" cy="${Y(near(m,a))}" r="8" fill="${C.brick}" stroke="#fff" stroke-width="2"/>`;
+ h+=`<text x="${X(9000)}" y="${Y(lr(9000))-16}" text-anchor="end" font-weight="600">Mô hình đường thẳng</text><text x="${W-r-4}" y="${Y(m.grid[239])+24}" text-anchor="end" font-weight="600">Mô hình cây</text>`;
+ S.innerHTML=h;const mw=v=>f(Math.round(v/1000)*1000)+' số',T=tr(a),L=lr(a),G=near(m,a);
+ $('m-read').innerHTML=[['Nhãn theo công thức','#8d969f',T,''],['Mô hình đường thẳng',C.blue,L,sg((L/T-1)*100,0)],['Mô hình cây (LightGBM)',C.brick,G,sg((G/T-1)*100,0)]].map(([n,c,v,e])=>`<div class="r"><span><i class="dot" style="background:${c}"></i>${n}</span><b>${mw(v)}${e?` <span class="sm" style="font-weight:600">${e}</span>`:''}</b></div>`).join('');const eg=(G/T-1)*100,el=(L/T-1)*100,sT=md==='osm_hcmc'?1:2,ct=sT===1?'TP.HCM':'Đà Nẵng',ns=D.a.filter((v,i)=>D.s[i]===sT&&v>=a/1.2&&v<=a*1.2).length,far=a>m.maxA,few=!far&&ns<20,gap=Math.abs(eg)<.5?'gần như trùng nhãn':`${eg<0?'thấp':'cao'} hơn nhãn ${f(Math.abs(eg))}%`;
+ $('m-say').className='say'+(far?' far':few?'':' ok');$('m-say').textContent=far?`Ngoài phạm vi đã học. Mái to nhất ở ${ct} mà mô hình từng thấy là ${f(m.maxA)} m². Từ đó trở đi, mô hình cây giữ gần như một con số cho mọi mái. Chưa có điện đo thật để xác nhận, nên chỉ dùng để tham khảo.`:few?`Trong phạm vi, nhưng ít dữ liệu. Chỉ có ${ns} mái cỡ gần giống ở ${ct} để học. Mô hình cây cho kết quả ${gap}, nên cần thận trọng.`:`Trong phạm vi đã học. Có ${f(ns)} mái cỡ gần giống ở ${ct} để học. Mô hình cây cho kết quả ${gap}.`}
+/* 3.4 kết luận và bước chuyển sang tối ưu */
+function verdict(){const A=runs(500),z=A.milp.g,rg=[['Chọn mái to nhất, không cần mô hình',null,(1-A.area.g/z)*100],['Đường thẳng, chỉ biết diện tích',R.r2.E1.LR_log[1],R.reg['E1|LR_log'][0]],['LightGBM, 12 đặc điểm cỡ và hình dạng',R.r2.E2.LightGBM[1],R.reg['E2|LightGBM'][0]],['Đường thẳng, biết diện tích và độ nắng',R.r2.E4.LR_log[1],R.reg['E4|LR_log'][0]],['Công thức và MILP, cách nhóm dùng',null,0]],mx=Math.max(...rg.map(x=>x[2]));
+ $('g-reg').innerHTML='<span class="hd">Xếp mái theo</span><span class="hd" style="text-align:right">Điểm R²</span><span class="hd">Điện hụt so với danh sách tốt nhất</span>'+rg.map(([n,s,v],j)=>`<span${j===4?' style="font-weight:800"':''}>${n}</span><span class="r2">${s===null?'<span class="mute" style="font-weight:400;font-size:14px">không có</span>':f4(s)}</span><span class="b"><i style="width:${v/mx*100}%${j===4?';background:var(--blue)':''}"></i>${v===0?'0%':v<.01?'dưới 0,01%':f(v,2)+'%'}</span>`).join('');
+ $('g-say').innerHTML=`<span><b>Mô hình tái tạo nhãn rất tốt</b>Chỉ biết diện tích đã đạt R² ${f4(R.r2.E1.LR_log[1])}.</span><span><b>Nhãn đến từ công thức</b>Vì vậy điểm cao chưa cho thấy mô hình đoán được sản lượng thật.</span><span><b>Chưa thấy giá trị tăng thêm đủ mạnh</b>Đạt ${f4(R.r2.E1.LR_log[1])} mà điện vẫn hụt ${f(R.reg['E1|LR_log'][0],2)}%, gần bằng chọn mái to nhất. Khi biết cả độ nắng, mô hình cho lại đúng kết quả của công thức, nên dùng thẳng công thức là đủ.</span><span><b>Nhóm không dùng dự đoán ML làm cơ sở chính</b>ML ở đây giúp kiểm tra nhãn và chỉ ra chỗ cần thận trọng.</span>`}
+$('g-go').onclick=()=>go(2);
+$('m-area').oninput=reach;
+/* 4. đổi luật */
+const KN=[['dn','Dành tiền cho Đà Nẵng',0,40,5,0,v=>v?'từ '+v+'%':'tắt'],['cap','Chia đều các phường',5,30,5,30,v=>v>=30?'tắt':'tối đa '+v+'%'],['pub','Ưu tiên công trình công',0,30,5,0,v=>v?'từ '+v+'%':'tắt'],['trust','Rủi ro mái chưa khảo sát',0,10,.5,0,v=>v?'−'+f(v,1)+'%':'tắt']];
+$('knobs').innerHTML=KN.map(([k,l,a,b,s,d])=>`<div id="k-${k}-box"><label for="k-${k}">${l}<output id="o-${k}"></output></label><input type="range" autocomplete="off" id="k-${k}" min="${a}" max="${b}" step="${s}" value="${d}"><p id="h-${k}"></p></div>`).join('');
+const K=()=>Object.fromEntries(KN.map(([k])=>[k,+$('k-'+k).value]));
+/* p.r là danh sách duy nhất dùng cho hình, số liệu và file CSV. Chưa có yêu cầu thì r chính là danh sách gốc z. */
+function plan(){const v=K(),z=runs(500).ratio,none=!v.dn&&v.cap>=30&&!v.pub&&!v.trust,r=none?z:solve(D,{B:500,capex:CAPEX,dn:v.dn/100,cap:v.cap>=30?1:v.cap/100,pub:v.pub/100,trust:1-v.trust/100}),zs=new Set(z.pick),both=r.pick.filter(i=>zs.has(i)).length,
+ q=[v.dn&&`ít nhất ${v.dn}% tiền cho Đà Nẵng`,v.cap<30&&`mỗi phường nhận tối đa ${v.cap}% tiền`,v.pub&&`ít nhất ${v.pub}% tiền cho công trình công`,].filter(Boolean),
+ as=v.trust?`tính bớt ${f(v.trust,v.trust%1?1:0)}% điện của mái chưa khảo sát`:'';
+ return{as,v,r,z,zs,both,q,same:none,nd:r.pick.filter(i=>D.s[i]===2).length,td:Math.round(r.dn*500),loss:Math.max(0,(1-r.g/z.g)*100),un:r.n-r.wb}}
+const where=p=>p.td?`${f(p.r.c/1000-p.td)} tỷ đồng ở TP.HCM và ${f(p.td)} tỷ đồng ở Đà Nẵng`:'toàn bộ ở TP.HCM';
+const lossT=p=>p.loss<.005?'sản lượng theo công thức gần như không đổi':`sản lượng theo công thức giảm ${f(p.loss,2)}%`;
+const concl=p=>!p.r.ok?'Bộ giải nhanh chưa tìm được danh sách đạt cùng lúc các yêu cầu này. Hãy nới bớt một thanh.':p.same?`Khi chưa có yêu cầu riêng, nên đầu tư vào ${f(p.r.n)} mái ở nơi nắng tốt nhất, ${where(p)}. ${f(p.un)} mái trong số này cần được khảo sát trước khi rót vốn.`:`Nên đầu tư vào ${f(p.r.n)} mái, ${where(p)}. ${p.q.length?`Danh sách đạt ${p.q.length>1?`cả ${p.q.length} yêu cầu`:'yêu cầu đã đặt'}`:'Danh sách được xếp lại theo mức rủi ro giả định'}, ${p.un?`còn ${f(p.un)} mái cần khảo sát.`:'mọi mái đã được khảo sát.'} ${p.r.n===p.z.n?'':`Số mái đổi từ ${f(p.z.n)} thành ${f(p.r.n)} vì đây là hai kịch bản khác nhau, không phải thêm bớt mái trong cùng một danh mục. `}So với phương án không có yêu cầu, ${lossT(p)}.`;
+function rules(){const v=K();for(const[k,,a,b,,,fm]of KN){$('o-'+k).textContent=fm(v[k]);$('k-'+k).style.setProperty('--f',(v[k]-a)/(b-a)*100+'%')}
+ const p=plan(),{r,z,same}=p;$('r-h').textContent=concl(p);
+ $('h-dn').textContent=`Chi phí lắp ở Đà Nẵng chia cho ngân sách tối đa. Danh sách hiện đạt ${f(r.dn*100,2)}%.`;$('h-cap').textContent=`Chi phí lắp ở một phường chia cho ngân sách tối đa. Cao nhất hiện là ${f(r.maxw*100,2)}%.`;
+ $('h-pub').textContent=`Chi phí lắp trên mái công chia cho ngân sách tối đa. Danh sách hiện đạt ${f(r.pub*100,2)}%.`;$('h-trust').textContent='Chỉ trừ ở mái chưa khảo sát. Đây là giả định, không phải xác suất mái hỏng hay sai số đã kiểm định.';
+ $('tcap4').innerHTML=`<i class="dot" style="background:${C.blue}"></i>mái đã khảo sát <i class="dot" style="background:#7fb2e6;margin-left:14px"></i>mái chưa khảo sát`;
+ nums($('r-num'),[['Ngân sách tối đa','500 tỷ'],['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được lắp',same?f(r.n):`${f(z.n)} → ${f(r.n)}`],['Điện theo công thức/năm',f(r.g/1e6,1)+' triệu số'],['Sau điều chỉnh rủi ro',v.trust?f(r.e/1e6,1)+' triệu số':'không đổi'],['Mái đã khảo sát',f(r.wb)],['Số phường có mái',r.wards]]);
+ const col=i=>D.s[i]?'#7fb2e6':C.blue;tray($('tray4'),r.pick,[r.pick],col);map($('map4'),r.pick,col)}
+KN.forEach(([k])=>$('k-'+k).oninput=rules);$('r-go').onclick=()=>go(5);$('r-reset').onclick=()=>{KN.forEach(([k,,,,,d])=>$('k-'+k).value=d);rules()};
+/* 5. kết luận */
+function fin(){const p=plan(),{r,z,zs,v}=p,A=runs(500).area,ga=(r.g/A.g-1)*100;
+ $('csv').textContent=p.same?'Tải danh sách khi chưa có yêu cầu':'Tải danh sách theo yêu cầu riêng';$('e-h').textContent=!r.ok?'Chưa có đề xuất: chưa tìm được danh sách đạt đủ các yêu cầu':p.same?`Đề xuất: đầu tư vào ${f(r.n)} mái ở nơi nắng tốt nhất`:`Đề xuất: đầu tư vào ${f(r.n)} mái, theo ${p.q.length?'đúng yêu cầu của bạn':'mức rủi ro bạn giả định'}`;
+ $('e-sub').textContent=p.same?`Ngân sách tối đa 500 tỷ đồng, phương án chi ${f(r.c/1000,3)} tỷ, chưa có yêu cầu riêng. Đặt yêu cầu ở màn trước, đề xuất này sẽ đổi theo.`:`Ngân sách tối đa 500 tỷ đồng, phương án chi ${f(r.c/1000,3)} tỷ. ${p.q.length?`Yêu cầu: ${p.q.join('; ')}.`:''}${p.as?` Giả định: ${p.as}.`:''}`;
+ $('csv').disabled=!r.ok;if(!r.ok){$('end').innerHTML='<p class="say">Hãy bấm Đổi yêu cầu và nới bớt một thanh. Demo không đưa ra danh sách khi chưa đạt đủ điều kiện.</p>';return}
+ const o={B:500,capex:CAPEX,dn:v.dn/100,cap:v.cap>=30?1:v.cap/100,pub:v.pub/100},t=v.trust?null:solve(D,{...o,trust:.985}),cu=i=>D.s[i]?'#fff':C.ink;
+ const E=[[`${f(r.n)} mái`,`nên được đầu tư, trải trên ${r.wards} phường, xã. `+(p.nd?`Đà Nẵng có ${f(p.nd)} mái (tô trắng), nhận ${f(p.td)} tỷ đồng (${f(r.dn*100,0)}%) vì bạn yêu cầu ít nhất ${v.dn}%. Số mái nhiều do phần lớn là mái nhỏ.`:'Đà Nẵng chưa có mái nào vì nắng yếu hơn, nên mỗi tỷ đồng cho ít điện hơn.'),i=>D.s[i]===2?'#fff':C.ink],
+ [`${f(r.g/1e6,1)} triệu`,`số điện ước tính mỗi năm theo công thức, ${ga>=0?'nhiều':'ít'} hơn ${f(Math.abs(ga),2)}% so với chọn mái to nhất. `+(p.same?'Số tiền bỏ ra như nhau.':`${p.loss<.005?'Gần như không đổi':`Giảm ${f(p.loss,2)}%`} so với phương án không có yêu cầu (${f(z.n)} mái). ${p.both===r.n?'':'Mái chỉ có ở kịch bản này tô trắng.'}`),i=>zs.has(i)?C.ink:'#fff'],
+ [`${f(p.un)} mái`,p.un?`cần khảo sát trước khi rót vốn (tô trắng). `+(t?`Nếu điện của nhóm này thấp hơn dự tính 1,5%, danh sách sẽ đổi từ ${f(r.n)} thành ${f(t.n)} mái.`:`Khi xếp hạng, điện của nhóm này được tính bớt ${f(v.trust,v.trust%1?1:0)}% theo giả định. Cả danh sách còn ${f(r.e/1e6,1)} triệu số sau khi tính bớt.`):'cần khảo sát thêm. Mọi mái trong danh sách đều đã được khảo sát.',cu]];
+ $('end').innerHTML=E.map(([a,b],j)=>`<div><div class="box" style="--mh:110px"><canvas id="e${j}" role="img" aria-label="Các mái được chọn"></canvas></div><span class="num">${a}</span><p>${b}</p></div>`).join('');
+ E.forEach(([,,c],j)=>tray($('e'+j),r.pick,[r.pick],c,0,6))}
+$('e-back').onclick=()=>go(4);
+/* CSV: phần đầu ghi cấu hình kịch bản (mỗi dòng bắt đầu bằng #) để người khác dựng lại được danh sách */
+$('csv').onclick=()=>{const p=plan(),{r,v}=p;if(!r.ok)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=(x,d=4)=>+x.toFixed(d),
+ H=[p.same?'Danh sách của bộ giải nhanh khi chưa có yêu cầu riêng, không phải danh mục MILP cơ sở (231 mái).':'Danh sách được tạo theo các yêu cầu đầu tư đang thiết lập, không phải danh mục MILP cơ sở (231 mái).',
+ 'Phương pháp: bộ giải nhanh trong demo, xếp mái theo sản lượng sau điều chỉnh rủi ro trên mỗi đồng chi phí',
+ 'Ngân sách tối đa: 500 tỷ đồng; đơn giá giả định: 12.5 triệu đồng/kWp',
+ `Ngân sách tối thiểu cho Đà Nẵng: ${v.dn}% (thực tế ${n(r.dn*100,2)}%)`,
+ `Ngân sách tối đa mỗi phường: ${v.cap>=30?'không giới hạn':v.cap+'%'} (cao nhất thực tế ${n(r.maxw*100,2)}%)`,
+ `Ngân sách tối thiểu cho công trình công: ${v.pub}% (thực tế ${n(r.pub*100,2)}%)`,
+ `Mức tính bớt sản lượng của mái chưa khảo sát: ${v.trust}% (giả định, không phải xác suất rủi ro đã kiểm định)`,
+ `Kết quả: ${r.n} mái; tổng chi phí phương án ${n(r.c/1000,6)} tỷ đồng; sản lượng công thức ${n(r.g/1e6,6)} triệu kWh/năm; sản lượng sau điều chỉnh rủi ro ${n(r.e/1e6,6)} triệu kWh/năm`,
+ 'Kiểm tra: đạt cả bốn điều kiện (ngân sách, Đà Nẵng, trần mỗi phường, công trình công). Các tỷ lệ tính theo chi phí lắp chia cho ngân sách tối đa, không theo số mái. Đạt điều kiện không có nghĩa là tối ưu.',
+ 'Sản lượng là ước tính: 0.14 x diện tích (m2) x PVOUT x 365. Không phải điện đo thật.',
+ 'Mở bằng Python: pd.read_csv(tên_file, skiprows=11)'],
+ t='\ufeff'+H.map(x=>q('# '+x)).join('\n')+'\nthu_tu,ma_mai,phuong,thanh_pho,nguon,cong_trinh_cong,dien_tich_m2,pvout,kwp,chi_phi_trieu_dong,kwh_nam_cong_thuc,kwh_nam_sau_dieu_chinh\n'+r.pick.map((i,j)=>[j+1,D.id[i],q(D.wn[D.w[i]]),q(city(i)),q(SRC[D.s[i]]),D.p[i],D.a[i],D.v[i],D.k[i],n(D.k[i]*CAPEX),D.g[i],n(D.g[i]*(D.s[i]?1-v.trust/100:1),2)].join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=p.same?'danh_sach_mai_500_ty_chua_co_yeu_cau.csv':'danh_sach_mai_500_ty_yeu_cau_rieng.csv';a.click()};
+/* điều hướng */
+const ST=['Câu hỏi đầu tư','Chọn mái','Kiểm định ML','Yêu cầu riêng','Đề xuất'],ORD=[1,3,2,4,5];
+let cur=1;const DR={1:duel,2:spend,3:ml,4:rules,5:fin};
+$('steps').innerHTML=ORD.map(k=>`<button data-j="${k}">${ST[k-1]}</button>`).join('');
+function go(n){cur=Math.max(1,Math.min(5,n));$('tip').hidden=true;for(let j=1;j<=5;j++){$('s'+j).classList.toggle('on',j===cur);const b=$('steps').querySelector(`[data-j="${j}"]`);j===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')}DR[cur]?.()}
+$('steps').onclick=e=>{const j=e.target.dataset.j;if(j)go(+j)};
+const mv=d=>{if(cur===3&&s3+d>=1&&s3+d<=4){s3+=d;return ml()}const k=ORD[ORD.indexOf(cur)+d];if(!k)return;if(k===3)s3=d>0?1:4;go(k)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const rg=e.target.type==='range';if(e.key==='PageDown'||(!rg&&e.key==='ArrowRight'))mv(1);else if(e.key==='PageUp'||(!rg&&e.key==='ArrowLeft'))mv(-1);else if(/^[1-5]$/.test(e.key))go(ORD[e.key-1]);else return;e.preventDefault()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>DR[cur]?.(),120)});
+go(1);document.fonts?.ready.then(()=>DR[cur]?.());
+}
+</script>
+</body>
+</html>

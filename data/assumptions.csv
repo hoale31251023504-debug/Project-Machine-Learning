@@ -1,0 +1,15 @@
+parameter,low,base,high,unit,source
+usable_area_ratio,0.6,0.7,0.8,,Công thức nhãn v2.1 / stress-test của Phương
+power_density,0.18,0.2,0.22,kWp/m2,Công thức nhãn v2.1 / stress-test của Phương
+unit_capex,11.0,12.5,14.0,triệu VND/kWp,Phương: cost_assumption_sources_v3_updated.xlsx (illustrative_assumption)
+budget,100.0,500.0,1500.0,tỷ VND,Phương: cost_assumption_sources_v3_updated.xlsx (illustrative_assumption)
+pvout_multiplier,0.92,1.0,1.08,,Phương: cost_assumption_sources_v3_updated.xlsx (illustrative_assumption)
+osm_generation_factor,0.8,1.0,1.0,,Phương: cost_assumption_sources_v3_updated.xlsx (illustrative_assumption)
+self_use_share,0.5,0.65,0.8,,Giả định thiết kế trong bản thảo (mục 5.5)
+surplus_price,844.8,844.8,844.8,VND/kWh,"Giá mua điện dư 2026, công văn NSMO, theo báo Thanh Niên: https://thanhnien.vn/dien-mat-troi-du-duoc-ban-len-luoi-voi-gia-bao-nhieu-dong-mot-kwh-185260627160423229.htm"
+average_retail_tariff,2159.9,2159.9,2159.9,VND/kWh,"QĐ 2892/QĐ-BCT (31/10/2026), giờ bình thường, chưa VAT; https://vas-co.com/bieu-gia-ban-dien-theo-quyet-dinh-so-2892-qd-bct-ngay-31-10-2026-cua-bo-cong-thuong/"
+discount_rate,0.08,0.08,0.08,/năm,Giả định thiết kế trong bản thảo (mục 5.5)
+degradation,0.005,0.005,0.005,/năm,Giả định thiết kế trong bản thảo (mục 5.5)
+om_share,0.01,0.01,0.01,vốn đầu tư/năm,Giả định thiết kế trong bản thảo (mục 5.5)
+lifetime,25.0,25.0,25.0,năm,Giả định thiết kế trong bản thảo (mục 5.5)
+medium_voltage_threshold_kwp,100.0,100.0,100.0,kWp,Giả định của Claude: hệ từ 100 kWp dùng giá trung áp

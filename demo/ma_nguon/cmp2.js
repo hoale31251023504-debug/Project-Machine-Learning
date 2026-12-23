@@ -1,0 +1,3 @@
+const {solve}=require('./solver.js'),D=require('./data.json');let n=0,mx=[0],up=[0],worst;const big=[];
+for(let i=0;i<8;i++)for(const r of require('./chk2_'+i+'.json')){const[dn,cap,pub,t]=r.a,q=solve(D,{B:500,capex:12.5,dn:dn/100,cap:cap>=30?1:cap/100,pub:pub/100,trust:1-t/100});n++;const a=(1-q.e/r.obj)*100,b=(1-q.e/r.bound)*100;if(a>mx[0])mx=[a,r.a,q.n,r.n];if(b>up[0])up=[b,r.a];if(q.n===462)console.log('462:',r.a,'nhanh e',q.e/1e6,'MILP',r.obj/1e6,'kem',a.toFixed(4),'can tren',b.toFixed(4),'MILP n',r.n,'DN%',r.dn.toFixed(2),'trung',q.pick.filter(x=>r.sel.includes(x)).length)}
+console.log(n,'lon nhat so voi nghiem',mx,'so voi can tren',up)

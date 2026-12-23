@@ -1,0 +1,19 @@
+﻿ma,noi_dung,so_du_doan_trong_bai,so_chay_that,ket_luan,file
+E1a,"R2 LR log E1, chia ngẫu nhiên","0,9997","0,9997",khớp,ml_benchmark.csv
+E1b,"MAPE LR log E1, chia ngẫu nhiên","2,6%","2,57%",khớp,ml_benchmark.csv
+E1c,"R2 LightGBM E2, chia ngẫu nhiên","0,955","0,962",lệch nhẹ,ml_benchmark.csv
+E1d,Chênh R2 ngẫu nhiên - khối,"< 0,003 ở mọi cấu hình","LR log 0,0000; lớn nhất 0,0153 (XGBoost E4)",sai với mô hình cây,ml_random_vs_block.csv
+E2a,Regret LR log E1 / LightGBM E2 ở 500 tỷ,"1,5-2,5%","2,37% / 1,99%",khớp,e2_decision_regret.csv
+E2b,Regret LR log E4,"< 0,01%","0,0001%",khớp,e2_decision_regret.csv
+E3a,"Tỷ trọng chi phí mái WB, đơn giá theo quy mô",> 90% (cơ sở ghi 75%),"85,2% (cơ sở thật 57,0%)",sai,e3_tiered_capex.csv
+E3b,Jaccard so với cơ sở,15-30%,"12,3%","sai, thấp hơn",e3_tiered_capex.csv
+E3c,Knapsack hơn xếp theo lợi ích/chi phí,"< 0,3%","0,031%",khớp,e3_tiered_capex.csv
+E4a,"Jaccard danh mục NPV, giá điện chung",> 95%,"95,7-97,4%",khớp,e4_npv.csv
+E4a2,"Jaccard danh mục NPV, giá điện theo nhóm khách hàng",(chưa dự đoán số),"21,0-22,0%; công trình công còn 0% vốn",mới,e4_npv.csv
+E4b,Hoàn vốn công trình công (trung vị),6-8 năm,6-7 năm,khớp,e4_npv.csv
+E5a,"Giá bền vững, Gamma 10%","0,05-0,2%","0,198% (solver dừng ở giới hạn thời gian)","khớp, sát cận trên",e5_robust.csv
+E5b,Số mái WB trong danh mục bền vững,30-39,39,khớp,e5_robust.csv
+E6a,"Jaccard, nhiễu PVOUT 1%",70-80%,"32,0%","sai, thấp hơn nhiều",e6_pvout_noise.csv
+E6b,"Jaccard, nhiễu PVOUT 2%",45-60%,"16,3%","sai, thấp hơn nhiều",e6_pvout_noise.csv
+E6c,"Jaccard, nhiễu PVOUT 4%",25-40%,"10,7%","sai, thấp hơn nhiều",e6_pvout_noise.csv
+E6d,Sản lượng mất do nhiễu (1% / 2% / 4%),"< 0,3%","0,43 / 0,88 / 1,35%","sai, cao hơn",e6_pvout_noise.csv

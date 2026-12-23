@@ -1,0 +1,53 @@
+﻿column,dtype,missing,unit,meaning,role
+building_id,str,0,-,"Mã tòa nhà: BLD_xxx (WB, = building_id Bước 1), OSM_HCM_xxxx, OSM_DAN_xxxx",Leakage/prohibited feature
+source,str,0,-,"Nguồn: survey_wb (khảo sát World Bank), osm_hcmc, osm_danang (OpenStreetMap)",Leakage/prohibited feature
+province,str,0,-,Thành phố: TP. Hồ Chí Minh hoặc Đà Nẵng (phạm vi trước sáp nhập),Leakage/prohibited feature
+ward_code,str,0,-,Mã phường/xã sau sáp nhập 2025 (gán theo điểm đại diện). Dùng được làm nhóm chia khối,Leakage/prohibited feature
+ward_name_new,str,0,-,Tên phường/xã sau sáp nhập 2025,Descriptive-only feature
+building_type,str,0,-,"Loại công trình chuẩn hóa. WB: ánh xạ từ land_use_type; OSM: từ tag building=*, thiếu tag thì 'unknown' (không suy từ diện tích)",Sensitivity-only feature
+roof_type,str,0,-,Kiểu mái theo khảo sát WB; OSM luôn 'unknown',Descriptive-only feature
+policy_segment,str,0,-,"Phân khúc chính sách 2026: public_facility (Chỉ thị 10), industrial_commercial (NĐ 135/2024), residential, other_unknown",Leakage/prohibited feature
+is_public_facility,bool,0,bool,"True nếu công trình thuộc nhóm công sở, giáo dục, y tế, văn hóa, thể thao công cộng (phục vụ ràng buộc công trình công theo Chỉ thị 10/CT-TTg & Công văn 7404/BCT-ĐL)",Leakage/prohibited feature
+size_tier,str,0,-,"Phân tầng quy mô diện tích mái: small_30_100m2 (<100), medium_100_500m2 [100;500), large_500_2000m2 [500;2000), xlarge_>=2000m2 (>=2000 m²)",Leakage/prohibited feature
+repr_lon,float64,0,độ,Kinh độ điểm đại diện (luôn nằm trong đa giác),Leakage/prohibited feature
+repr_lat,float64,0,độ,Vĩ độ điểm đại diện,Leakage/prohibited feature
+cv_group_v2_1,str,0,-,"Nhóm CV chính: liên thông (raster_block_id, site_group); không pixel nào vắt qua 2 nhóm",Leakage/prohibited feature
+pvout_pixel_id,str,0,-,Hàng_cột pixel PVOUT 30″,Leakage/prohibited feature
+roof_area_m2,float64,0,m²,"Diện tích mặt bằng đa giác. WB = polygon_area_total_m2 của Bước 1; OSM = diện tích footprint. Tính ở múi UTM đúng (HCM 32648, Đà Nẵng 32649)",Core ML feature
+perimeter_m,float64,0,m,Chu vi đa giác (cùng hệ tọa độ với diện tích),Core ML feature
+compactness,float64,0,-,Độ gọn 4π·diện tích/chu vi² (1 = hình tròn; càng nhỏ càng dài/méo),Core ML feature
+log_roof_area_m2,float64,0,ln(m²),Logarit tự nhiên của diện tích mái ln(roof_area_m2); giảm độ lệch phân bố cho hồi quy và cây quyết định,Core ML feature
+mrr_length_m,float64,0,m,"Chiều dài cạnh lớn hơn của hình chữ nhật bao nhỏ nhất (minimum rotated rectangle), tính ở UTM 48N (HCM) / 49N (Đà Nẵng)",Core ML feature
+mrr_width_m,float64,0,m,"Chiều rộng cạnh nhỏ hơn của hình chữ nhật bao nhỏ nhất, tính ở UTM chuẩn từng thành phố",Core ML feature
+aspect_ratio,float64,0,-,Tỷ số dài/rộng = mrr_length_m / mrr_width_m (>= 1). Phân biệt nhà ống hẹp dài với nhà xưởng/khối vuông,Core ML feature
+rectangularity,float64,0,-,"A / A_MRR, chặn ≤ 1 (v2.1)",Core ML feature
+solidity,float64,0,-,"A / A_convex_hull, chặn ≤ 1 (v2.1)",Core ML feature
+num_vertices,int64,0,đỉnh,Tổng số đỉnh trên đường biên ngoài của đa giác mái; phản ánh mức độ phức tạp hình học,Core ML feature
+footprint_orientation_sin2,float64,0,-,sin(2 × orientation_rad): mã hóa tuần hoàn cho góc [0; 180) để mô hình ML không bị đứt gãy tại biên 0°/180°,Core ML feature
+footprint_orientation_cos2,float64,0,-,cos(2 × orientation_rad): đi cặp cùng orientation_sin2 để biểu diễn hướng trục mái liên tục trong ML,Core ML feature
+pvout_daily,float64,0,kWh/kWp/ngày,"Sản lượng điện riêng trung bình ngày, Global Solar Atlas v2, lấy tại tâm tòa (ô 1 km)",Sensitivity-only feature
+temp_c,float64,0,°C,Nhiệt độ không khí trung bình năm,Sensitivity-only feature
+neighbor_count_250m,int64,0,tòa,"v2.1: số công trình KHÁC (footprint ≥ 10 m², điểm đại diện trong 250 m), OSM trùng mái WB gộp làm một",Sensitivity-only feature
+building_coverage_250m_excl_self,float64,0,-,Tỷ lệ diện tích hợp footprint KHÁC trong vùng đệm 250 m (giao hình học) – NV3,Sensitivity-only feature
+dist_to_city_center_km,float64,0,km,"Khoảng cách từ điểm đại diện tòa nhà đến tâm đô thị theo OSM (TP.HCM: 106,7166°E, 10,7737°N; Đà Nẵng: 108,2240°E, 16,0685°N)",Sensitivity-only feature
+dist_to_major_road_m,float64,0,m,"Khoảng cách tới trục đường chính gần nhất (motorway, trunk, primary, secondary); đại diện khả năng tiếp cận thi công và lưới điện",Sensitivity-only feature
+osm_landuse_class,str,0,-,"Loại sử dụng đất OSM chứa điểm đại diện công trình (residential, industrial, commercial, retail, park, ... hoặc 'none'). Bổ sung ngữ cảnh cho các tòa OSM thiếu tag building_type",Sensitivity-only feature
+pvout_m01,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 1,Sensitivity-only feature
+pvout_m02,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 2,Sensitivity-only feature
+pvout_m03,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 3,Sensitivity-only feature
+pvout_m04,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 4,Sensitivity-only feature
+pvout_m05,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 5,Sensitivity-only feature
+pvout_m06,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 6,Sensitivity-only feature
+pvout_m07,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 7,Sensitivity-only feature
+pvout_m08,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 8,Sensitivity-only feature
+pvout_m09,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 9,Sensitivity-only feature
+pvout_m10,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 10,Sensitivity-only feature
+pvout_m11,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 11,Sensitivity-only feature
+pvout_m12,float64,0,kWh/kWp/ngày,PVOUT trung bình ngày của tháng 12,Sensitivity-only feature
+usable_roof_area_m2,float64,0,m²,"round(roof_area_m2 × 0,70, 2). Hệ số 70% là giả định tỷ lệ diện tích mái có thể lắp đặt, không phải kết quả đo riêng từng mái.",Leakage/prohibited feature
+potential_capacity_kwp_formula,float64,0,kWp,"round(usable_roof_area_m2 × 0,20, 2) kWp; 0,20 kWp/m² là giả định mật độ công suất. Xấp xỉ 0,14 × roof_area_m2 trước khi làm tròn trung gian. Nhãn công thức, không phải công suất đo.",Leakage/prohibited feature
+potential_generation_kwh_year_formula,float64,0,kWh/năm,"round(potential_capacity_kwp_formula × annual_pvout_kwh_kwp, 1). Nhãn công thức, không phải sản lượng điện đo thực tế; các giá trị trung gian đã được làm tròn.",Leakage/prohibited feature
+wb_ref150_geom_candidate,bool,0,-,Có ứng viên ghép hình học với 150 mái tham khảo (thay in_wb_top150_ref); không phải ground truth,Leakage/prohibited feature
+wb_declared_area_m2,float64,4495,m2,Diện tích khai báo trong file World Bank gốc,Mô tả; chỉ có ở mái WB
+consultant_status,str,4839,,Nhận xét của tư vấn trong lớp 150 mái World Bank,Mô tả; không dùng làm X
+consultant_note,str,4943,,Ghi chú của tư vấn trong lớp 150 mái World Bank,Mô tả; không dùng làm X
