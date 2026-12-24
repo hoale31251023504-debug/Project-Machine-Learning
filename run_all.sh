@@ -14,6 +14,7 @@ step src/20_extended_optimization.py
 step src/21_portfolios.py
 step src/22_osm_haircut_sweep.py
 step src/23_allocation_sensitivity.py
+step src/24_academic_checks.py
 step src/99_verify.py
 step src/98_compare_results.py "$RESULTS_DIR"
 step tests/kiem_thu.py "$RESULTS_DIR/kiem_thu.md"
