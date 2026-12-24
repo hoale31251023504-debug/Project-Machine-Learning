@@ -1,7 +1,8 @@
 """Đưa kết quả ML thật của data_chot_v2.1 vào data.json (khóa r). Không huấn luyện lại, không làm tròn trước."""
 import json,sys
 import pandas as pd
-P=(sys.argv[1] if len(sys.argv)>1 else '/mnt/project-files/data_chot_v2.1')+'/'
+from duong_dan import ROOT
+P=(sys.argv[1] if len(sys.argv)>1 else str(ROOT))+'/'
 D=json.load(open('data.json'))
 b=pd.read_csv(P+'results/ml_benchmark.csv');SP=['random','block','osm_danang->osm_hcmc','osm_hcmc->osm_danang']
 g=lambda c:{e:{m:[float(b[(b.experiment==e)&(b.model==m)&(b.split==s)][c].iloc[0]) for s in SP] for m in b.model.unique()} for e in ['E1','E2','E4']}

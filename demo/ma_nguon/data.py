@@ -1,7 +1,7 @@
 import geopandas as gpd,pandas as pd,numpy as np,glob,json,math
 from shapely.affinity import rotate
-R='/root/x/'
-b=gpd.read_parquet(glob.glob(R+'v21/*/outputs/buildings_v2_reviewed.parquet')[0]);b=b[b.eligible_for_portfolio_v2_1].reset_index(drop=True)
+from duong_dan import RAW,V21
+b=gpd.read_parquet(V21);b=b[b.eligible_for_portfolio_v2_1].reset_index(drop=True)
 u=b.to_crs(32648)
 wc,wn=pd.factorize(b.ward_name_new)
 polys=[]
@@ -18,10 +18,10 @@ ml=json.load(open('ml.json'))
 for k in ml.values():
     k['te']=[int(i) for i in k['te']]
 D['ml']=ml
-r=gpd.read_file(glob.glob(R+'v21/*/data/reference/*.gpkg')[0]);print(r.drop(columns=['geometry','source']).to_string())
+r=gpd.read_file(RAW/'old_province_boundaries_osm.gpkg');print(r.drop(columns=['geometry','source']).to_string())
 base={}
 for key,pat in [('hcm','HCMC'),('dn','DaNang')]:
-    g=gpd.read_file(glob.glob(R+f'tong/Ranh*/{pat}*.gpkg')[0]).to_crs(4326)
+    g=gpd.read_file(RAW/f'{pat}_Wards_Clean.gpkg').to_crs(4326)
     col=[c for c in r.columns if c!='geometry']
     s=b[b.source.isin(['survey_wb','osm_hcmc'] if key=='hcm' else ['osm_danang'])]
     # ranh cũ chứa nhiều công trình nhất

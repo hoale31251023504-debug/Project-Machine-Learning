@@ -11,7 +11,8 @@ def f(a):
     if cap<30:
         for j in range(w.max()+1):A.append(csr_matrix(cost*(w==j)));lo.append(-np.inf);hi.append(cap/100*B)
     t0=time.time();r=milp(-e/1e3,integrality=np.ones(len(g)),bounds=Bounds(0,1),constraints=LinearConstraint(vstack(A),lo,hi),options=dict(mip_rel_gap=2e-5,time_limit=8))
-    x=r.x>.5;return dict(a=a,obj=float(-r.fun*1e3),bound=float(-r.mip_dual_bound*1e3),n=int(x.sum()),dn=float(cost[x&(s==2)].sum()/B*100),sel=np.where(x)[0].tolist(),t=time.time()-t0)
+    assert r.x is not None,(a,r.message)
+    x=r.x>.5;return dict(a=a,status=int(r.status),obj=float(-r.fun*1e3),bound=float(-r.mip_dual_bound*1e3),n=int(x.sum()),dn=float(cost[x&(s==2)].sum()/B*100),sel=np.where(x)[0].tolist(),t=time.time()-t0)
 if __name__=='__main__':
     i,m=map(int,sys.argv[1:]);q=S[i::m]
     with Pool(4) as P:R=P.map(f,q,1)

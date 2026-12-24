@@ -1,0 +1,15 @@
+﻿test,criterion,status,detail
+01_rows_ids,"5.000 dòng, building_id duy nhất, cùng thứ tự với v2",PASS,"5.000 dòng, thứ tự giữ nguyên"
+02_v2_untouched,buildings_v2 gốc không bị sửa (SHA-256 trùng nhật ký),PASS,SHA-256 f142274aaf6d7272…
+03_scope_spatial,Phạm vi xác nhận bằng ranh OSM lịch sử (không dùng ID); mọi dòng eligible_v2_1 nằm trong TP cũ,PASS,"4994 trong phạm vi, 6 ngoài (đã gắn cờ); 0 dòng eligible ở BD/BRVT/QN cũ"
+04_ward_attributes,"province, ward_code, ward_name_new khớp phép gán không gian trên 262 phường chưa lọc",PASS,5.000/5.000 khớp
+05_geometry_bounds,"rectangularity, solidity ∈ (0,1]; aspect_ratio ≥ 1; khớp tính lại từ geometry ở UTM đúng múi",FAIL,
+06_orientation_renamed,Không còn cột orientation_* mơ hồ; có footprint_orientation_* và cờ độ tin cậy,PASS,"đã đổi tên, sin²+cos²=1"
+07_coverage_independent,building_coverage_250m khớp phép tính độc lập (gpd.clip + dissolve) trên 60 công trình ngẫu nhiên (seed 0),PASS,sai lệch lớn nhất 1.54e-13 trên 60 công trình
+08_neighbor_count,neighbor_count_250m ≥ 0; WB không còn đếm footprint OSM trùng chính mái (giảm hoặc giữ so với v2),PASS,"WB: 298 mái giảm, trung bình -2.95"
+09_radiation,"12 PVOUT tháng không NaN/0; công thức pvout_cv_monthly, max_min, h1_h2, diffuse_fraction, pvout_per_ghi đúng",PASS,đạt
+10_cv_no_pixel_leak,Mỗi pixel PVOUT/GHI và mỗi site_group nằm trọn trong một cv_group_v2_1; nhóm lớn nhất < 10%,PASS,"147 nhóm, lớn nhất 7.3%, 0 pixel/site bị tách"
+11_ref150,150 mái tham khảo được audit; in_wb_top150_ref đã bỏ; không coi là ground truth,PASS,28 trường hợp manual_review
+12_eligibility_matrix,Mọi cột có đúng 1 nhóm; nhãn/định danh/tọa độ/nhóm CV không thuộc Core,PASS,116 cột; Core = 12
+13_crs_files,"GPKG/Parquet đọc được, CRS EPSG:4326, cùng nội dung",PASS,đạt
+14_required_outputs,Đủ 10 file output bắt buộc,PASS,9 file + acceptance_test_v2.1.csv (file này)

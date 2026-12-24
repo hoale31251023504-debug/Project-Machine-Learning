@@ -16,6 +16,7 @@ Lọc `eligible_for_portfolio_v2_1` còn **4.980 công trình**: 485 mái World 
 | `results/so_du_doan_vs_so_that.csv` | Từng số † trong bài và số chạy thật thay thế |
 | `results/ml_*.csv` | RQ2: 5 mô hình × 3 tập biến × 5 seed, chia ngẫu nhiên, chia khối, chuyển giao |
 | `results/portfolios_*.csv` | RQ3: mái được chọn ở 7 ngân sách × 4 phương pháp (khớp bảng của Phương) |
+| `results/allocation_constraints.csv`, `sensitivity_scenarios.csv`, `source_pools.csv` | RQ3–RQ4: ràng buộc phân bổ, độ nhạy, tập ứng viên (khớp bảng của Phương trong `results/doi_chieu/task2/`) |
 | `results/e2_…e6_*.csv`, `osm_haircut_sweep.csv` | RQ3–RQ4 mở rộng |
 
 Trong `ml_*.csv`, E1/E2/E4 là tập biến của Hào (diện tích; 12 biến hình học; diện tích + PVOUT). Trong tên file `e2_…e6_`, E2–E6 là mã phân tích mở rộng ở mục 5.5 của bài.
@@ -30,10 +31,10 @@ Trong `ml_*.csv`, E1/E2/E4 là tập biến của Hào (diện tích; 12 biến 
 ## Hạn chế
 
 - Đối chiếu số đo chỉ có một hệ thống, 6 tháng (05–10/2019), nằm ngoài phạm vi nghiên cứu. PVOUT là trung bình nhiều năm, còn số đo là của một năm.
-- Tối ưu bền vững (E5), Γ từ 5% trở lên: solver dừng ở giới hạn 100 giây, MIP gap từ 0,003% đến 0,010%, chưa chứng minh tối ưu. Regret (E2) có 4/75 lần giải dừng ở 20 giây.
+- Tối ưu bền vững (E5), Γ từ 5% trở lên: solver dừng ở giới hạn 100 giây, MIP gap từ 0,003% đến 0,010%, chưa chứng minh tối ưu. Regret (E2) có 4/75 lần giải dừng ở 20 giây (`e2_decision_regret_runs.csv`, cột `status`). Các nghiệm này khả thi nhưng chưa chứng minh tối ưu, và có thể đổi nhẹ theo tốc độ máy. Không lần nào thuộc ba con số 2,37%, 1,99% và 0,0001%.
 - 77% công trình chưa rõ loại (`unknown`) nên NPV của nhóm này dùng giá bán lẻ bình quân.
 - Phân loại mái phẳng (`roof_type_classification.csv`) là phần thử thêm: nhãn do người khảo sát gán, chỉ có 50 mái phẳng trong 485 mái.
 
 ## Chạy lại
 
-`pip install -r requirements.txt`, rồi chạy các script trong `src/` theo số thứ tự; cách truyền file ghi ở đầu mỗi script. `python src/99_verify.py` kiểm tra bộ data này. `so_du_doan_vs_so_that.csv` được tổng hợp từ các file kết quả, không có script riêng.
+`pip install -r requirements.txt`, rồi `bash run_all.sh`. Kết quả ghi vào `results_chay_lai/` và được so với `results/`. `python src/99_verify.py` kiểm tra nhanh bộ data này; `python tests/kiem_thu.py` kiểm tra thêm mô hình, tối ưu và demo. `so_du_doan_vs_so_that.csv` được tổng hợp từ các file kết quả, không có script riêng.

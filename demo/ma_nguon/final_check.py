@@ -1,10 +1,12 @@
 """Thử demo trên Chrome: hình, số, kết luận và CSV phải cùng một danh sách; thử biên, kéo nhanh, bỏ yêu cầu, đổi tab, trường hợp không đạt."""
 import json,re,itertools,sys,io
 import pandas as pd
+from pathlib import Path
 from playwright.sync_api import sync_playwright
-F=sys.argv[1] if len(sys.argv)>1 else 'FINAL_Demo_Solar_Rooftop_Optimization.html'
+from duong_dan import CHROME,DEMO,EVIDENCE
+F=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else DEMO
 J=json.load(open('kiem_thu_picks.json'));PK={tuple(map(float,o[:4])):[J['id'][i] for i in o[5]] for o in J['o']}
-T=pd.read_csv('/mnt/project-files/Project6_demo/bang_chung_kiem_thu/kiem_thu_7938_to_hop.csv',encoding='utf-8-sig')
+T=pd.read_csv(EVIDENCE/'kiem_thu_7938_to_hop.csv',encoding='utf-8-sig')
 T['yc_tran_phuong_pct']=T.yc_tran_phuong_pct.replace('khong','30').astype(float);T=T.set_index(list(T.columns[:4]))
 SPY="""(()=>{const c=CanvasRenderingContext2D.prototype,F=c.fill,A=c.arc,R=c.clearRect,G=HTMLCanvasElement.prototype.getContext;window.N={};
 c.fill=function(){const i=this.canvas.id;if(i.startsWith('tray')||/^e\\d/.test(i))N[i]=(N[i]||0)+1;return F.apply(this,arguments)};c.arc=function(){const i=this.canvas.id;N[i]=(N[i]||0)+1;return A.apply(this,arguments)};
@@ -16,8 +18,8 @@ def chk(c,m):
     global n;n+=1
     if not c:bad.append(m);print('SAI',m)
 with sync_playwright() as p:
-    B=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=B.new_page(viewport=dict(width=1366,height=768),reduced_motion='reduce');er=[]
-    g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and er.append(m.text));g.on('request',lambda r:r.url.startswith('http') and er.append(r.url));g.add_init_script(SPY);g.goto(f'file:///root/demo/{F}')
+    B=p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']);g=B.new_page(viewport=dict(width=1366,height=768),reduced_motion='reduce');er=[]
+    g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and er.append(m.text));g.on('request',lambda r:r.url.startswith('http') and er.append(r.url));g.add_init_script(SPY);g.goto(F.as_uri())
     def put(cfg):
         for k,v in zip(KS,cfg):g.fill('#k-'+k,f'{v:g}')
     def clean(w):

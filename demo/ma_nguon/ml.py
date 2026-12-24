@@ -2,7 +2,8 @@ import geopandas as gpd,pandas as pd,numpy as np,glob,json
 from lightgbm import LGBMRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
-b=gpd.read_parquet(glob.glob('/root/x/v21/*/outputs/buildings_v2_reviewed.parquet')[0]);b=b[b.eligible_for_portfolio_v2_1].reset_index(drop=True)
+from duong_dan import V21
+b=gpd.read_parquet(V21);b=b[b.eligible_for_portfolio_v2_1].reset_index(drop=True)
 T='potential_generation_kwh_year_formula';out={}
 grid=np.geomspace(30,42000,240)
 for a,c in [('osm_hcmc','osm_danang'),('osm_danang','osm_hcmc')]:

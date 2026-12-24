@@ -1,6 +1,7 @@
 import asyncio
 from playwright.async_api import async_playwright
-U='file:///root/demo/Demo_chon_mai_nha.html'
+from duong_dan import CHROME,DEMO
+U=DEMO.as_uri()
 CH='''n=>{const S=document.getElementById('s'+n),o=[],R=[];const w=document.createTreeWalker(S,4);let t;while(t=w.nextNode()){if(!t.data.trim()||t.parentElement.closest('[hidden]')||getComputedStyle(t.parentElement).visibility==='hidden')continue;const g=document.createRange();g.selectNodeContents(t);for(const q of g.getClientRects())R.push([q,t.data.slice(0,28),t.parentElement])}
 for(const e of S.querySelectorAll('input[type=range]'))R.push([(q=>new DOMRect(q.x,q.y+8,q.width,q.height-16))(e.getBoundingClientRect()),'#'+e.id,e]);
 for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){if(R[i][2]===R[j][2])continue;const a=R[i][0],b=R[j][0],x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>2&&y>5)o.push(R[i][1]+' × '+R[j][1]+' '+Math.round(y))}
@@ -59,6 +60,6 @@ async def run(b,w,h,tag):
     print(tag,'XONG',n_,'trang thai, loi:',er,'nav:',(await T('nav')).replace('\n',' '));await c.close()
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
         await asyncio.gather(*[run(b,*a) for a in[(1213,687,'pre'),(1920,911,'hd'),(1366,768,'lap'),(1366,650,'low'),(390,844,'ph')]]);await b.close()
 asyncio.run(main())

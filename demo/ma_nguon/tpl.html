@@ -104,7 +104,7 @@ nav button:hover{background:var(--soft)}nav button[aria-current=step]{background
   <div class="why" id="d-why"><span><b>Mỗi m² mái lắp được 0,14 kWp pin</b>Nhóm giả định 70% mặt mái dùng được, mỗi m² tấm pin có công suất 0,2 kWp.</span><span><b>Mỗi kWp pin tốn 12,5 triệu đồng</b>Đây là mức giả định, áp dụng cho mọi mái. Nhóm cũng đã thử mức 11 và 14 triệu.</span><span><b>Độ nắng lấy theo vị trí từng mái</b>Nguồn là bản đồ Global Solar Atlas. 1 số điện là 1 kWh.</span><span><b>Độ nắng đã so thử với một hệ thật</b>Hệ 986 kWp ở Bình Dương, tháng 5–10/2019: tổng lệch 1,3%, tháng nhiều nhất gần 10%. Hệ số 0,14 chưa được kiểm tra.</span></div></div>
 </section>
 <section class="sc" id="s2" aria-label="Chọn mái">
-  <div><h1 id="b-h"></h1><p class="lead">Bấm từng cách chọn để so sánh. Mỗi hình là một mái thật sẽ được lắp pin, bản đồ cho biết tiền đi về đâu. Lượng điện tính theo công thức, không dùng dự đoán ML.</p><div class="seg" id="b-rule" role="group" aria-label="Cách chọn mái" style="margin-top:12px"></div></div>
+  <div><h1 id="b-h"></h1><p class="lead">Bấm từng cách chọn để so sánh. Mỗi hình là một mái có thật được phép tính chọn để mô phỏng, chưa phải mái đã lắp pin. Bản đồ cho biết tiền đi về đâu. Lượng điện tính theo công thức, không dùng dự đoán ML.</p><div class="seg" id="b-rule" role="group" aria-label="Cách chọn mái" style="margin-top:12px"></div></div>
   <div class="two"><div class="tray"><canvas id="tray2" role="img" aria-label="Các mái được chọn, vẽ đúng tỷ lệ"></canvas><span class="cap" id="tcap2"></span></div><div class="side"><div class="tray" style="background:#fff;min-height:170px"><canvas id="map2" role="img" aria-label="Vị trí các mái được chọn"></canvas></div><div class="sun" id="b-sun"></div></div></div>
   <div style="display:grid;gap:12px"><p class="say" id="b-why" aria-live="polite"></p><div class="ctl" style="align-items:end"><div class="bar3" id="b-num"></div><div style="flex:1 1 300px;max-width:460px"><label for="b-bud" style="font-weight:600">Ngân sách tối đa: <output id="b-out"></output></label><input type="range" id="b-bud" min="0" max="6" step="1" value="3"></div></div></div>
 </section>
@@ -123,7 +123,7 @@ nav button:hover{background:var(--soft)}nav button[aria-current=step]{background
    <div class="seg" id="m-dir" role="group" aria-label="Chọn thành phố để học và để đoán"></div>
    <div class="ml"><div class="plot"><div class="box"><svg id="chart" role="img" aria-label="Lượng điện dự đoán theo cỡ mái"></svg></div><div style="padding:0 3px 0 61px"><input type="range" id="m-area" min="0" max="1000" value="380"><label for="m-area" style="font-weight:600">Kéo để đổi cỡ mái: <output id="m-out"></output></label></div></div>
    <div class="read"><p class="say" id="m-say" aria-live="polite"></p><div id="m-read" style="display:grid;gap:8px"></div>
-   <p class="sm mute">Mỗi vạch nhỏ dưới đáy biểu đồ là một mái đã học, vùng vàng là cỡ mái to hơn mọi mái đã học. Chấm xám là nhãn của thành phố được đoán. Nhãn do nhóm tính theo công thức, chưa phải điện đo thật.</p></div></div>
+   <p class="sm mute">Mỗi vạch nhỏ dưới đáy biểu đồ là một mái đã học, vùng vàng là cỡ mái to hơn mọi mái đã học. Chấm xám là nhãn tính theo công thức của các mái ở thành phố đem ra kiểm tra, chưa phải điện đo thật.</p></div></div>
   </div>
   <div class="pn" id="p4" style="grid-template-rows:minmax(min-content,1fr) auto">
    <div class="two1" style="border:0;padding:0;align-items:stretch"><div class="reg" id="g-reg"></div><div class="find" id="g-say" style="gap:clamp(10px,2.4vh,26px)"></div></div>
@@ -217,8 +217,8 @@ function spend(){const B=BUD[$('b-bud').value],R=runs(B),r=R[rule],col=rule==='a
  $('b-h').textContent=`Có ${money(B)} thì nên đầu tư vào những mái nào trước?`;$('b-out').textContent=money(B);chips($('b-rule'),RU,rule,k=>{rule=k;spend()});
  $('tcap2').textContent='Các mái được chọn, vẽ cùng tỷ lệ';
  const med=[...r.pick].map(i=>D.a[i]).sort((a,b)=>a-b)[r.n>>1];
- nums($('b-num'),[['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được lắp',f(r.n)],['Điện ước tính/năm',f(r.g/1e6,1)+' triệu số'],['Cỡ mái thường gặp',f(med)+' m²'],['Tiền cho Đà Nẵng',f(r.dn*100,1)+'%']]);
- $('b-why').textContent=rule==='area'?`Với ${money(B)}, cách này lắp được ${f(r.n)} mái rất to. Đây là lựa chọn nhiều người nghĩ tới đầu tiên, nên nhóm lấy làm mốc so sánh.`:rule==='ratio'?`Vẫn ${money(B)}, chỉ đổi thứ tự chọn mái (bộ giải nhanh), mỗi năm có thêm ${f((r.g-R.area.g)/1e6,1)} triệu số điện (tăng ${f((r.g/R.area.g-1)*100,2)}%) so với chọn mái to nhất.`:`MILP tìm danh sách có sản lượng công thức cao nhất. Cách ưu tiên nơi nắng tốt chỉ kém ${(v=>v<.0001?'dưới 0,0001':f(v,4))((1-R.ratio.g/R.milp.g)*100)}%, nên có thể dùng để giải thích với nhà đầu tư.`;
+ nums($('b-num'),[['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được chọn',f(r.n)],['Điện ước tính/năm',f(r.g/1e6,1)+' triệu số'],['Cỡ mái thường gặp',f(med)+' m²'],['Tiền cho Đà Nẵng',f(r.dn*100,1)+'%']]);
+ $('b-why').textContent=rule==='area'?`Với ${money(B)}, cách này chọn được ${f(r.n)} mái rất to. Đây là lựa chọn nhiều người nghĩ tới đầu tiên, nên nhóm lấy làm mốc so sánh.`:rule==='ratio'?`Vẫn ${money(B)}, chỉ đổi thứ tự chọn mái (bộ giải nhanh), mỗi năm có thêm ${f((r.g-R.area.g)/1e6,1)} triệu số điện (tăng ${f((r.g/R.area.g-1)*100,2)}%) so với chọn mái to nhất.`:`MILP tìm danh sách có sản lượng công thức cao nhất. Cách ưu tiên nơi nắng tốt chỉ kém ${(v=>v<.0001?'dưới 0,0001':f(v,4))((1-R.ratio.g/R.milp.g)*100)}%, nên có thể dùng để giải thích với nhà đầu tư.`;
  sun(r,B);tray($('tray2'),r.pick,[R.area.pick,R.ratio.pick,R.milp.pick],()=>col);map($('map2'),r.pick,()=>col)}
 $('b-bud').oninput=spend;
 /* 3. học máy: mọi điểm số lấy từ D.r (ml_benchmark.csv, e2_decision_regret.csv), không huấn luyện trong trình duyệt */
@@ -302,7 +302,7 @@ function rules(){const v=K();for(const[k,,a,b,,,fm]of KN){$('o-'+k).textContent=
  $('h-dn').textContent=`Chi phí lắp ở Đà Nẵng chia cho ngân sách tối đa. Danh sách hiện đạt ${f(r.dn*100,2)}%.`;$('h-cap').textContent=`Chi phí lắp ở một phường chia cho ngân sách tối đa. Cao nhất hiện là ${f(r.maxw*100,2)}%.`;
  $('h-pub').textContent=`Chi phí lắp trên mái công chia cho ngân sách tối đa. Danh sách hiện đạt ${f(r.pub*100,2)}%.`;$('h-trust').textContent='Chỉ trừ ở mái chưa khảo sát. Đây là giả định, không phải xác suất mái hỏng hay sai số đã kiểm định.';
  $('tcap4').innerHTML=`<i class="dot" style="background:${C.blue}"></i>mái đã khảo sát <i class="dot" style="background:#7fb2e6;margin-left:14px"></i>mái chưa khảo sát`;
- nums($('r-num'),[['Ngân sách tối đa','500 tỷ'],['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được lắp',same?f(r.n):`${f(z.n)} → ${f(r.n)}`],['Điện theo công thức/năm',f(r.g/1e6,1)+' triệu số'],['Sau điều chỉnh rủi ro',v.trust?f(r.e/1e6,1)+' triệu số':'không đổi'],['Mái đã khảo sát',f(r.wb)],['Số phường có mái',r.wards]]);
+ nums($('r-num'),[['Ngân sách tối đa','500 tỷ'],['Chi phí phương án',f(r.c/1000,3)+' tỷ'],['Số mái được chọn',same?f(r.n):`${f(z.n)} → ${f(r.n)}`],['Điện theo công thức/năm',f(r.g/1e6,1)+' triệu số'],['Sau điều chỉnh rủi ro',v.trust?f(r.e/1e6,1)+' triệu số':'không đổi'],['Mái đã khảo sát',f(r.wb)],['Số phường có mái',r.wards]]);
  const col=i=>D.s[i]?'#7fb2e6':C.blue;tray($('tray4'),r.pick,[r.pick],col);map($('map4'),r.pick,col)}
 KN.forEach(([k])=>$('k-'+k).oninput=rules);$('r-go').onclick=()=>go(5);$('r-reset').onclick=()=>{KN.forEach(([k,,,,,d])=>$('k-'+k).value=d);rules()};
 /* 5. kết luận */

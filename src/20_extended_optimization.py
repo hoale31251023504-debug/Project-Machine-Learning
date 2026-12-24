@@ -3,7 +3,6 @@
 python src/20_extended_optimization.py [E2 E3 E4 E5 E6]
 """
 import sys
-import time
 
 import numpy as np
 import pandas as pd
@@ -11,7 +10,7 @@ from joblib import Parallel, delayed
 from scipy import sparse
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-from common import DATA, RESULTS, SEEDS, TARGET, load
+from common import DATA, RESULTS, SEEDS, TARGET, load, milp_selection, milp_status
 
 df = load()
 G = df[TARGET].to_numpy()
@@ -23,10 +22,9 @@ IDS = df.building_id.to_numpy()
 
 
 def knap(value, cost, budget, gap=0.0, limit=60):
-    t0 = time.perf_counter()
     r = milp(-value / 1e6, integrality=np.ones(len(value)), bounds=Bounds(0, 1),
              constraints=LinearConstraint(cost[None, :], -np.inf, budget), options=dict(mip_rel_gap=gap, time_limit=limit))
-    return r.x > .5, "OPTIMAL" if r.status == 0 else "TIME_LIMIT", time.perf_counter() - t0
+    return milp_selection(r), milp_status(r), r.mip_gap
 
 
 def greedy(value, cost, budget):
@@ -55,18 +53,23 @@ print("Cơ sở:", st, info(base), "| Jaccard với tham lam:", round(jac(base, 
 if "E2" in todo:  # regret khi thay sản lượng công thức bằng dự đoán ngoài fold
     pred = pd.read_parquet(RESULTS / "oof_predictions_block.parquet")
     pick = [("E1", "LR_log"), ("E2", "LR_log"), ("E2", "LightGBM"), ("E2", "MLP"), ("E4", "LR_log")]
-    best = {b: knap(G, COST, b)[0] for b in (100e3, 500e3, 1500e3)}
+    best = {}
+    for b in (100e3, 500e3, 1500e3):
+        best[b], ref_status, _ = knap(G, COST, b)
+        assert ref_status == "OPTIMAL", f"Mốc so sánh ở {b / 1e3:.0f} tỷ chưa tối ưu: {ref_status}"
 
     def one(ex, m, s, b):
         q = pred[(pred.experiment == ex) & (pred.model == m) & (pred.seed == s)].set_index("building_id").y_pred
         v = q.loc[IDS].to_numpy()
-        x, status, _ = knap(v, COST, b, gap=1e-6, limit=20)
+        x, status, mip_gap = knap(v, COST, b, gap=1e-6, limit=20)
         g = greedy(v, COST, b)
         opt = G[best[b]].sum()
         return dict(experiment=ex, model=m, seed=s, budget_ty=b / 1e3, status=status, regret_pct=100 * (1 - G[x].sum() / opt),
-                    regret_greedy_pct=100 * (1 - G[g].sum() / opt), jaccard_pct=jac(x, best[b]), n=int(x.sum()))
+                    regret_greedy_pct=100 * (1 - G[g].sum() / opt), jaccard_pct=jac(x, best[b]), n=int(x.sum()), mip_gap=mip_gap)
     r = pd.DataFrame(Parallel(4)(delayed(one)(*p, s, b) for p in pick for s in SEEDS for b in best))
-    r.to_csv(RESULTS / "e2_decision_regret_runs.csv", index=False)
+    r.drop(columns="mip_gap").to_csv(RESULTS / "e2_decision_regret_runs.csv", index=False)
+    # Lần giải nào dừng ở 20 giây tuỳ tốc độ máy, nên ghi riêng để đọc cùng bảng regret
+    r[["experiment", "model", "seed", "budget_ty", "status", "mip_gap"]].to_csv(RESULTS / "e2_solver_diagnostics.csv", index=False)
     a = r.groupby(["experiment", "model", "budget_ty"])[["regret_pct", "regret_greedy_pct", "jaccard_pct"]].agg(["mean", "std"])
     a.columns = ["_".join(c) for c in a.columns]
     a["n_optimal"] = r.status.eq("OPTIMAL").groupby([r.experiment, r.model, r.budget_ty]).sum()
@@ -138,11 +141,11 @@ if "E5" in todo:  # Bertsimas-Sim: tối đa Gamma footprint OSM cùng hụt 20%
         lo, hi = np.r_[-np.inf, np.zeros(m)], np.r_[B500, np.full(m, np.inf)]
         r = milp(c, integrality=np.r_[np.ones(n), np.zeros(m + 1)], bounds=Bounds(0, np.r_[np.ones(n), np.full(m + 1, np.inf)]),
                  constraints=LinearConstraint(A, lo, hi), options=dict(mip_rel_gap=1e-6, time_limit=100))
-        x = r.x[:n] > .5
+        x = milp_selection(r, n)
 
         def worst(z):
             return (G[z].sum() - np.sort(.2 * G[z & ~WB])[::-1][:gam].sum()) / 1e6
-        return dict(gamma_pct=100 * pct, gamma=gam, status="OPTIMAL" if r.status == 0 else "TIME_LIMIT", mip_gap=r.mip_gap, **info(x),
+        return dict(gamma_pct=100 * pct, gamma=gam, status=milp_status(r), mip_gap=r.mip_gap, **info(x),
                     price_of_robustness_pct=100 * (1 - G[x].sum() / G[base].sum()), worst_gwh=worst(x), base_worst_gwh=worst(base),
                     worst_gain_pct=100 * (worst(x) / worst(base) - 1), jaccard_vs_base_pct=jac(x, base))
     r = pd.DataFrame(Parallel(4)(delayed(robust)(p) for p in (0, .05, .1, .25, 1)))

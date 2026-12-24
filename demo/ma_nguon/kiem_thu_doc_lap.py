@@ -1,4 +1,6 @@
-"""Tính lại ràng buộc của 7.938 danh sách từ data_chot_v2.1, không dùng số do trang tính. Ghi hai bảng bằng chứng."""
+"""Tính lại ràng buộc của 7.938 danh sách từ data_chot_v2.1, không dùng số do trang tính. Ghi hai bảng bằng chứng.
+
+python kiem_thu_doc_lap.py <thư mục gốc của kho> <thư mục kết quả>. Chưa có chk2_0..7.json thì chỉ ghi bảng 7.938."""
 import json,sys,glob
 import numpy as np,pandas as pd
 P,OUT=sys.argv[1],sys.argv[2]
@@ -16,4 +18,5 @@ for f in sorted(glob.glob('chk2_[0-7].json')):
     for r in json.load(open(f)):
         a,cap,p,t=r['a'];q=Q.loc[(a,'khong' if cap>=30 else cap,p,float(t))];s=np.array(r['sel']);v=(g[s]*np.where(os[s],1-t/100,1)).sum()/1e6;assert c[s].sum()<=5e5+1e-2
         M.append(dict(yc_da_nang_pct=a,yc_tran_phuong_pct='khong' if cap>=30 else cap,yc_cong_pct=p,tinh_bot_rui_ro_pct=t,so_mai_nhanh=q.so_mai,so_mai_milp=len(s),nhanh_gwh_sau_dieu_chinh=q.san_luong_sau_dieu_chinh_gwh,milp_gwh_sau_dieu_chinh=v,can_tren_milp_gwh=r['bound']/1e6,kem_nghiem_milp_pct=100*(1-q.san_luong_sau_dieu_chinh_gwh/v),kem_can_tren_pct=100*(1-q.san_luong_sau_dieu_chinh_gwh/(r['bound']/1e6)),giay_giai=r['t']))
+if not M:sys.exit('Chưa có chk2_*.json: bỏ qua phần so với MILP')
 M=pd.DataFrame(M).round(6);assert not M.duplicated(M.columns[:4].tolist()).any();M.to_csv(OUT+'/so_voi_milp_244_to_hop.csv',index=False,encoding='utf-8-sig');print(len(M),'kem nghiem max',M.kem_nghiem_milp_pct.max(),'kem can tren max',M.kem_can_tren_pct.max(),'tb',M.kem_nghiem_milp_pct.mean())

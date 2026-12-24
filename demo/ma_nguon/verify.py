@@ -1,12 +1,13 @@
 # Kiem tra doc lap: tai CSV tu demo, noi voi du lieu goc cua bo chot, tinh lai moi rang buoc va so voi so tren man hinh
 import pandas as pd,re,json,random
 from playwright.sync_api import sync_playwright
-b=pd.read_parquet('/mnt/project-files/data_chot_v2.1/data/buildings_model_ready.parquet').set_index('building_id')
+from duong_dan import CHROME,DEMO,MODEL
+b=pd.read_parquet(MODEL).set_index('building_id')
 D=json.load(open('data.json'));milp={D['id'][i] for i in D['milp']['500']}
 num=lambda s:float(s.replace('.','').replace(',','.'))
 random.seed(1);S=[(0,30,0,0),(30,10,5,7),(30,10,15,7),(30,10,25,3)]+[(random.randrange(0,41,5),random.randrange(5,31,5),random.randrange(0,31,5),random.randrange(0,21)/2) for _ in range(26)]
 with sync_playwright() as p:
-    B=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=B.new_page(reduced_motion='reduce');er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('file:///root/demo/Demo_chon_mai_nha.html');bad=0
+    B=p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']);g=B.new_page(reduced_motion='reduce');er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(DEMO.as_uri());bad=0
     for dn,cap,pub,t in S:
         g.click('[data-j="4"]')
         for k,v in zip(('dn','cap','pub','trust'),(dn,cap,pub,t)):g.fill('#k-'+k,str(v))

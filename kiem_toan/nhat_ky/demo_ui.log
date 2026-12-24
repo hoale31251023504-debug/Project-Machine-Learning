@@ -1,0 +1,7 @@
+PASS | 500 tỷ: số mái theo ba cách chọn | {"area":13,"ratio":262,"milp":231}
+PASS | MILP 500 tỷ hiện 57,9 triệu số | 57,9 triệu số
+PASS | Màn hình, đề xuất và CSV cùng một danh sách | 7/7 cấu hình
+PASS | Yêu cầu không thể đạt: không đưa danh sách, khoá nút tải | Bộ giải nhanh chưa tìm được danh sách đạt cùng lúc các yêu c
+PASS | Không có NaN hay undefined ở 5 màn và 4 bước ML | 0 màn lỗi
+PASS | Không lỗi JavaScript, không gọi mạng ngoài | 0 lỗi, 0 yêu cầu ngoài
+6/6 PASS  index.html
