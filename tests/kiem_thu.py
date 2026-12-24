@@ -370,7 +370,8 @@ def _():
 
 @test("E6", "Cách nói trong demo", "không còn câu dễ hiểu sai; có ghi bộ giải nhanh không phải MILP")
 def _():
-    bad = [p for p in ("sẽ được lắp pin", "thành phố được đoán", "Số mái được lắp", "sản lượng thực tế", "gần tối ưu trong mọi") if p in page]
+    bad = [p for p in ("sẽ được lắp pin", "thành phố được đoán", "Số mái được lắp", "sản lượng thực tế", "gần tối ưu trong mọi",
+                         "Sang thành phố khác, điểm mới tách ra") if p in page]
     need = [p for p in ("không phải MILP", "không phải điện đo thật", "Kết quả không đại diện cho mọi tổ hợp") if p not in page]
     return not bad and not need, f"còn {len(bad)} câu cần sửa, thiếu {len(need)} câu cảnh báo"
 

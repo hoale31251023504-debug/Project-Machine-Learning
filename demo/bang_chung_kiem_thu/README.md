@@ -41,6 +41,6 @@ Thử giao diện: python final_check.py (hình, số, CSV, giá trị biên, k�
 
 Bản FINAL chỉ đổi nhãn, cách xử lý khi không đạt và phần đầu CSV. Bộ giải và dữ liệu không đổi so với lúc giải MILP. Bảng 1 đã chạy lại trên bản FINAL và trùng khớp. 244 lần giải MILP không giải lại; các nghiệm đã lưu được kiểm lại ràng buộc và khoảng cách.
 
-SHA-256 docs/index.html: 0841a856b8d1db188ea5c005d39f0b671a5509a7f5223c2e797a58fc15a99895
-Bản này chỉ sửa bốn câu chữ so với FINAL_Demo_Solar_Rooftop_Optimization.html (SHA-256 9e4eabccbbe992a8e3e57c686917773eb380cf8b25aef07c760da54777bbcb4a). Dữ liệu và solver.js không đổi.
+SHA-256 docs/index.html: 4f9253aecf3d2166706b71584db41d56cf863754c644e2082e0e197a14d11165
+FINAL_Demo_Solar_Rooftop_Optimization.html trong thư mục chung là cùng một file. Bản gộp ngày 24/12/2026 chỉ sửa câu chữ. Dữ liệu và solver.js không đổi.
 SHA-256 solver.js: 8cd0bbf459dd90de5fd885637d089cc23f5e4be3fae1311961c261216bf9cfa5
